@@ -11,6 +11,10 @@ import ilFindings from '../assets/investorlens/findings.png';
 import ilDashboard from '../assets/investorlens/dashboard.png';
 import clFindings from '../assets/canvaslint/findings.png';
 import clLive from '../assets/canvaslint/live.png';
+import scDark from '../assets/snapcode/card-dark.png';
+import scWeb from '../assets/snapcode/web-ui.png';
+import scLight from '../assets/snapcode/card-light.png';
+import snapcodeLogo from '../assets/logos/snapcode.svg';
 import agentprobeLogo from '../assets/logos/agentprobe.svg';
 import stockpilotLogo from '../assets/logos/stockpilot.svg';
 import investorlensLogo from '../assets/logos/investorlens.svg';
@@ -71,7 +75,8 @@ export const site = {
   avatarAlt: 'Ishan’s GitHub avatar',
   url: 'https://alfredbateman.github.io/portfolio-v3',
   get description() {
-    return `Ishan Sharma is a final-year computer science student who builds and tests backend and full-stack software: four projects, two of them live, ${testsLabel} automated tests.`;
+    const n = (k: number) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][k] ?? String(k);
+    return `Ishan Sharma is a final-year computer science student who builds and tests backend and full-stack software: ${n(projects.length)} projects, ${n(projects.filter((p) => p.live).length)} of them live, ${testsLabel} automated tests.`;
   },
   email: 'ishan.sh.1148@gmail.com',
   resume: 'ishan-sharma-resume.pdf',
@@ -327,6 +332,72 @@ export const projects: Project[] = [
       },
     ],
   },
+  {
+    slug: 'snapcode',
+    logo: snapcodeLogo,
+    title: 'SnapCode CLI',
+    tagline: 'Code screenshots from the terminal',
+    summary: 'A command-line tool that turns a source file into a syntax-highlighted PNG or JPG code card, with a local web UI whose preview is the exact image the CLI writes.',
+    kind: 'Command-line tool',
+    role: 'Design and build',
+    stack: ['Node.js', 'JavaScript', 'Shiki', 'sharp', 'Commander', 'GitHub Actions'],
+    status: 'Released · v0.2.0 on GitHub',
+    tests: 36, // node --test, as reported by ci.yml on main (7b5ac56, 31 Oct 2026), on Windows, macOS and Linux
+    ci: 'https://github.com/AlfredBateman/SnapCodeCLI/actions/workflows/ci.yml',
+    pipeline: [
+      { label: 'Source file', note: 'Any language Shiki knows, detected from the file name' },
+      { label: 'Shiki tokens', note: 'Only the one grammar and theme the file needs are loaded' },
+      { label: 'Fixed grid', note: 'Every character on a 14.4 px grid; CJK and emoji take two cells' },
+      { label: 'SVG card', note: 'Title bar, gradient, shadow, optional line numbers, highlights and git footer' },
+      { label: 'sharp', note: 'Rasterised to PNG or JPG, optionally copied to the clipboard' },
+    ],
+    context:
+      'Making a code screenshot usually means pasting into a website, picking a theme and downloading by hand. From a terminal there is no quick way to turn a file into a clean image for a README, a slide or a post.',
+    idea:
+      'Render the code as an SVG, then rasterise it with sharp: a small dependency set and no headless browser. Every character is placed on a fixed grid, so columns line up on every OS whatever monospace font is installed, and the web UI previews the server’s own PNG, so the preview always matches the download.',
+    details: [
+      {
+        stat: '~0.5 s',
+        label: 'to render a one-line file',
+        text: 'Only the grammar and theme a file needs are loaded. Removing an SVG shadow filter that cost about 66 s on tall images made long files fast too.',
+      },
+      {
+        stat: '36',
+        label: 'tests',
+        text: 'Run in CI on Windows, macOS and Linux, each with Node 22 and 24.',
+      },
+      {
+        stat: '16 kB',
+        label: 'package',
+        text: 'Seven files. The CLI never touches a shell: git and the clipboard run through argument arrays.',
+      },
+    ],
+    outcome:
+      'Released as v0.2.0 on GitHub under the MIT licence: dark and light themes, PNG or JPG, line numbers, line highlights, a git “last edited” footer, clipboard copy, and snapcode serve, a web UI on 127.0.0.1. It is not on the npm registry yet, so it installs from source.',
+    repo: 'https://github.com/AlfredBateman/SnapCodeCLI',
+    cover: {
+      src: scWeb,
+      alt: 'The SnapCode web UI: a code editor with TypeScript and the Dark theme selected on the left, and on the right a Ready badge, a Download PNG button and the live preview of the rendered snapshot.',
+      caption: 'The web UI.',
+    },
+    shots: [
+      {
+        src: scDark,
+        alt: 'A TypeScript retry helper rendered by SnapCode in the dark theme: a macOS-style title bar reading sample.ts, syntax-highlighted code on a purple-to-blue gradient, and a footer reading “Last edited by AlfredBateman on 2026-10-10”.',
+        caption: 'What the CLI writes: the dark theme with the git footer, from snapcode docs/examples/sample.ts.',
+      },
+      {
+        src: scWeb,
+        alt: 'The SnapCode web UI: a code editor with TypeScript and the Dark theme selected on the left, and on the right a Ready badge, a Download PNG button and the live preview of the rendered snapshot.',
+        caption: 'snapcode serve: paste code on the left; the preview on the right is the PNG the CLI would write.',
+      },
+      {
+        src: scLight,
+        alt: 'The same TypeScript sample rendered in the light theme, on a pale blue gradient.',
+        caption: 'The light theme, -t light.',
+      },
+    ],
+  },
 ];
 
 // The counted tests, summed and rounded down to the hundred: "2,000+". Not every one of them runs in CI (see `tests`
@@ -340,7 +411,7 @@ export const about = {
     degree: 'Bachelor of Engineering, Computer Science Engineering',
     place: 'Himachal Pradesh, India',
     when: 'Expected August 2027',
-    core: ['Data structures and algorithms', 'Object-oriented programming', 'System design', 'Database management systems', 'Operating systems'],
+    core: ['Data structures and algorithms', 'Object-oriented programming', 'Database management systems', 'Operating systems', 'Computer networks'],
   },
   // The toolbox, grouped. Every entry comes from a project's `stack` (above) or the résumé's skills. `icon` is a
   // simple-icons slug; entries without one get a monogram.
@@ -367,16 +438,24 @@ export const about = {
       { name: 'Gemini API', icon: 'googlegemini' }, { name: 'LiteLLM', logo: litellmLogo }, { name: 'MCP', icon: 'modelcontextprotocol' },
     ] },
     { group: 'Infra', items: [
-      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS', logo: awsLogo, tile: true },
+      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS (EC2, S3, RDS)', logo: awsLogo, tile: true },
       { name: 'Linux', icon: 'linux' }, { name: 'Git', icon: 'git' }, { name: 'Vercel', icon: 'vercel' }, { name: 'Render', icon: 'render' },
     ] },
   ] as { group: string; items: Tech[] }[],
+  // As on the résumé (Dec 2026), newest platform first; Infosys Springboard courses newest year first.
   certifications: [
-    { name: 'AWS Cloud Practitioner Essentials', issuer: 'AWS', logo: awsLogo, tile: true },
+    { name: 'AWS Cloud Practitioner Essentials (course)', issuer: 'AWS', logo: awsLogo, tile: true },
     { name: 'AWS Cloud Quest: Cloud Practitioner', issuer: 'AWS', logo: awsLogo, tile: true },
     { name: 'Nutanix Hybrid Cloud Fundamentals (NHCF)', issuer: 'Nutanix', icon: 'nutanix' },
-    { name: 'Python Foundation, Software Development & Testing Fundamentals, Programming Fundamentals using Python', issuer: 'Infosys Springboard', logo: springboardLogo },
-  ] as ({ name: string; issuer: string } & Mark)[],
+    { name: 'Introduction to Cybersecurity', issuer: 'Cisco Networking Academy', year: '2024', icon: 'cisco' },
+    { name: 'Software Engineering Fundamentals: Software Development and Testing', issuer: 'Infosys Springboard', year: '2025', logo: springboardLogo },
+    { name: 'Software Testing Management', issuer: 'Infosys Springboard', year: '2025', logo: springboardLogo },
+    { name: 'Python Foundation Certification', issuer: 'Infosys Springboard', year: '2024', logo: springboardLogo },
+    { name: 'Programming Fundamentals using Python, Parts 1 and 2', issuer: 'Infosys Springboard', year: '2024', logo: springboardLogo },
+    { name: 'Programming in C', issuer: 'Infosys Springboard', year: '2024', logo: springboardLogo },
+    { name: 'Red Hat Linux', issuer: 'Infosys Springboard', year: '2024', logo: springboardLogo },
+    { name: 'Network Fundamentals', issuer: 'Infosys Springboard', year: '2024', logo: springboardLogo },
+  ] as ({ name: string; issuer: string; year?: string } & Mark)[],
   // Drafted from the résumé, to edit.
   bio: [
     'I’m a final-year computer science student at Chitkara University, and I build backend and full-stack software.',
@@ -385,8 +464,8 @@ export const about = {
   ],
   facts: [
     { k: 'Graduating', v: 'August 2027' },
-    { k: 'Looking for', v: 'SDE, backend or full-stack' },
-    { k: 'Open to', v: 'Internships now, full-time from 2027. Remote or on-site in India' },
+    { k: 'Looking for', v: 'Internships' },
+    { k: 'Open to', v: 'Remote or on-site in India' },
     { k: 'Based in', v: 'Chandigarh, India' },
   ],
 };

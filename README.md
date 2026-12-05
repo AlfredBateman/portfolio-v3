@@ -12,8 +12,8 @@ night sky (with the odd shooting star) in the dark theme, a bright one among dri
 It watches the pointer, blinks, says a line now and then, and a click sets off a flare. Every page ends on an ASCII sea,
 night or day to match, under the line "from each drop, doth the ocean rise": the Android robot's head bobs in the waves,
 and each click drops a drop that ripples out. A pause
-button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page covers about, four
-projects (AgentProbe, StockPilot, InvestorLens and CanvasLint) in a carousel, education, certifications, stack and
+button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page covers about, five
+projects (AgentProbe, StockPilot, InvestorLens, CanvasLint and SnapCode CLI) in a carousel, education, certifications, stack and
 contact; each project has its own case-study page. A light theme is one click away.
 
 ## Stack
@@ -41,7 +41,7 @@ overflow, no serious axe violations) and confirms reduced motion leaves all text
 
 ## Edit the content
 
-Everything visible lives in **`src/data/site.ts`**: name, location, links, email, the four projects (summary, pipeline
+Everything visible lives in **`src/data/site.ts`**: name, location, links, email, every project (summary, pipeline
 steps, problem, idea, numbers, outcome, repo and live links), education, the grouped stack and certifications. The résumé
 served for download is `public/ishan-sharma-resume.pdf`; replace that file to update it.
 
@@ -78,8 +78,8 @@ into `src/assets/<project>/` and listed in `src/data/site.ts` (`cover` for the c
 Logos live in `src/assets/logos/` and are attached in `src/data/site.ts` (`logo`, or `icon` for a
 [simple-icons](https://simpleicons.org) slug). Chitkara University's emblem is cut from the university's own SVG; AWS,
 Playwright, LiteLLM, Zustand and Infosys Springboard come from their official sources; StockPilot and CanvasLint use
-their own repositories' icons. **AgentProbe and InvestorLens have no logo of their own: `agentprobe.svg` and
-`investorlens.svg` are placeholder marks**, to replace when those projects get real ones.
+their own repositories' icons. **AgentProbe, InvestorLens and SnapCode CLI have no logo of their own: `agentprobe.svg`,
+`investorlens.svg` and `snapcode.svg` are placeholder marks**, to replace when those projects get real ones.
 
 ## Node and Astro
 

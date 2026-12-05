@@ -38,7 +38,7 @@
 - **ASCII only, and fractional glyph widths.** Any non-ASCII character falls back to another font with another width and
   shortens its row; Chrome on Linux also rounds small glyph advances to whole pixels unless the layer asks for
   `text-rendering: geometricPrecision`.
-- **Logos where they exist, honest placeholders where they don't.** AgentProbe and InvestorLens have no logos, so they
+- **Logos where they exist, honest placeholders where they don't.** AgentProbe, InvestorLens and SnapCode CLI have no logos, so they
   get simple marks in the same rounded-tile format as StockPilot's icon, labelled as placeholders in the code.
 - **Continuous motion can be stopped.** WCAG 2.2.2 asks for a pause on anything that moves for more than five seconds;
   the top bar's pause button covers the robot, the ocean and every CSS animation, and remembers the choice.

@@ -106,7 +106,7 @@ const T = {
         <li>
           <span class="list__icon"><BrandIcon name={c.issuer} slug={c.icon} logo={c.logo} tile={c.tile} glyph={c.glyph} size={20} /></span>
           <span class="list__name">{c.name}</span>
-          <span class="list__aside">{c.issuer}</span>
+          <span class="list__aside">{c.issuer}{c.year && ` · ${c.year}`}</span>
         </li>
       ))}
     </ul>
