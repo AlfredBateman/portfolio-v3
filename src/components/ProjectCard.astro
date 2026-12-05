@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { href, type Project } from '../data/site';
 
@@ -19,7 +20,10 @@ const more = p.stack.length - shown.length;
 </div>
 <div class="card__body">
   <div class="card__head">
-    <h3 class="card__title"><a href={href(`work/${p.slug}/`)}>{p.title}</a></h3>
+    <h3 class="card__title">
+      <Image class="card__logo" src={p.logo} alt="" width={56} height={56} loading="lazy" style={`view-transition-name:logo-${p.slug}`} />
+      <a href={href(`work/${p.slug}/`)} style={`view-transition-name:title-${p.slug}`}>{p.title}</a>
+    </h3>
     <span class={`badge badge--${kind}`}><span class="dot" aria-hidden="true"></span>{state}</span>
   </div>
   <p class="card__kind">{p.kind} · {p.role}</p>
@@ -29,7 +33,7 @@ const more = p.stack.length - shown.length;
     {more > 0 && <li class="tag tag--more">+{more} more</li>}
   </ul>
   <div class="card__foot">
-    <a class="btn" href={href(`work/${p.slug}/`)}>Case study <Icon name="right" /></a>
+    <a class="btn btn--go" href={href(`work/${p.slug}/`)}>Case study <Icon name="right" /></a>
     <a class="icon-btn" href={p.repo} rel="noopener" target="_blank" aria-label={`${p.title} source on GitHub`}><Icon name="github" /></a>
     {p.live && <a class="icon-btn" href={p.live} rel="noopener" target="_blank" aria-label={`Open ${p.title} live`}><Icon name="out" /></a>}
   </div>

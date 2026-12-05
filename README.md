@@ -8,7 +8,9 @@ software engineer role (backend / full-stack).
 **Live:** https://alfredbateman.github.io/portfolio-v3/
 
 One dark column, dashed rules and Android green. The hero is the Android robot drawn in ASCII: it waves, blinks, says
-things and watches the pointer, and it peeks up again at the bottom of every page. The home page covers about, four
+things, watches the pointer and waves back when clicked. Every page ends on an ASCII ocean under the line "from each
+drop, doth the ocean rise": the robot's head bobs in the waves, and each click drops a drop that ripples out. A pause
+button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page covers about, four
 projects (AgentProbe, StockPilot, InvestorLens and CanvasLint) in a carousel, education, certifications, stack and
 contact; each project has its own case-study page. A light theme is one click away.
 
@@ -64,6 +66,21 @@ The workflow in `.github/workflows/deploy.yml` builds and publishes the site on 
 Using a custom domain later? In `astro.config.mjs`, set `site` to the domain and remove `base`, then update
 `site.url` in `src/data/site.ts` and the sitemap line in `public/robots.txt`.
 
+## Logos
+
+Logos live in `src/assets/logos/` and are attached in `src/data/site.ts` (`logo`, or `icon` for a
+[simple-icons](https://simpleicons.org) slug). Chitkara University's emblem is cut from the university's own SVG; AWS,
+Playwright, LiteLLM, Zustand and Infosys Springboard come from their official sources; StockPilot and CanvasLint use
+their own repositories' icons. **AgentProbe and InvestorLens have no logo of their own: `agentprobe.svg` and
+`investorlens.svg` are placeholder marks**, to replace when those projects get real ones.
+
+## Node and Astro
+
+Astro is held at 7.4.1 because every later 7.4 release needs Node 22.23.4 or newer, and Fedora currently ships 22.23.1.
+`npm audit` still reports two Astro advisories: neither applies here (one needs dynamic tag names built from user input,
+the other is in the `@astrojs/node` server adapter, and this is a static site). Once Node is 22.23.4 or newer, run
+`npm install astro@latest` to clear them.
+
 ## Structure
 
 ```
@@ -71,8 +88,9 @@ src/data/site.ts          all content
 src/pages/                home, work/[slug], 404 (about/ redirects to the home page's About section)
 src/components/           top bar, footer, ASCII art, project card, icons
 src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the build and the browser)
-src/scripts/art.ts        animates the robot: waving, blinking, speech bubbles, eyes on the pointer
-src/scripts/site.ts       theme toggle, clock, top bar, project carousel
+src/lib/robot.ts          ... and the ocean in the footer
+src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
+src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters
 src/styles/global.css     every style
 DESIGN.md                 the design system and the decisions behind it
 ```

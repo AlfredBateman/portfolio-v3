@@ -1,14 +1,45 @@
 // Small things that need a script: the theme toggle, the clock, the top bar swap and the project carousel.
 // Everything still reads without them.
 
-// Theme. The inline script in Base.astro has already applied the saved choice before first paint.
+const root = document.documentElement;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'off';
+
+// Theme. The inline script in Base.astro has already applied the saved choice before first paint. With motion on and the
+// View Transitions API available, the new theme spreads out in a circle from the button.
 document.querySelector('[data-theme-toggle]')?.addEventListener('click', (e) => {
-  const root = document.documentElement;
+  const btn = e.currentTarget as HTMLElement;
   const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-  root.dataset.theme = next;
-  localStorage.setItem('theme', next);
-  (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(next === 'light'));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f6f6f2' : '#0b0c0c');
+  const apply = () => {
+    root.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    btn.setAttribute('aria-pressed', String(next === 'light'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f6f6f2' : '#0b0c0c');
+  };
+  if (!document.startViewTransition || reduceMotion()) return apply();
+  const r = btn.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.classList.add('theming');
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+      { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  });
+  vt.finished.finally(() => root.classList.remove('theming'));
+});
+
+// Motion: one switch for every animation on the site, remembered across visits. CSS pauses its own animations off
+// [data-motion="off"]; the ASCII scenes listen for "motionchange".
+document.querySelector('[data-motion-toggle]')?.addEventListener('click', (e) => {
+  const off = root.dataset.motion !== 'off';
+  if (off) root.dataset.motion = 'off'; else delete root.dataset.motion;
+  localStorage.setItem('motion', off ? 'off' : 'on');
+  const btn = e.currentTarget as HTMLElement;
+  btn.setAttribute('aria-pressed', String(off));
+  btn.setAttribute('aria-label', off ? 'Play animations' : 'Pause animations');
+  document.dispatchEvent(new Event('motionchange'));
 });
 
 // Clock: the time where Ishan is, and how far that is from the visitor.
@@ -65,14 +96,14 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
   };
   const update = () => {
     const i = current();
+    slides.forEach((s, j) => s.toggleAttribute('data-active', j === i));
     count.textContent = `${i + 1} / ${slides.length}`;
     prev.disabled = i === 0;
     next.disabled = i === last;
   };
   const go = (i: number) => {
     target = Math.max(0, Math.min(last, i));
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.scrollTo({ left: at(target), behavior: reduce ? 'auto' : 'smooth' });
+    track.scrollTo({ left: at(target), behavior: reduceMotion() ? 'auto' : 'smooth' });
     update();
   };
   let settle = 0;
@@ -90,4 +121,61 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
   });
   update();
+}
+
+// Copy the email address, with a tick and a short "Copied" that screen readers hear too.
+for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+  const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+  let timer = 0;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy!);
+      btn.dataset.done = '';
+      if (status) status.textContent = 'Copied';
+    } catch {
+      if (status) status.textContent = 'Copy failed: select the address instead';
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { delete btn.dataset.done; if (status) status.textContent = ''; }, 1800);
+  });
+}
+
+// Sections ease in the first time they scroll into view. Only with motion on, and only for sections that start below
+// the fold, so nothing on screen at load ever blinks.
+if (!reduceMotion() && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: '0px 0px -12% 0px' });
+  for (const el of document.querySelectorAll<HTMLElement>('.reveal')) {
+    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('is-waiting'); io.observe(el); }
+  }
+}
+
+// Numbers count up from zero the first time they come into view: "2,000+" keeps its comma and its plus.
+if (!reduceMotion()) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const text = el.textContent ?? '';
+      const m = text.match(/[\d,]+/);
+      if (!m) continue;
+      const end = parseInt(m[0].replace(/,/g, ''), 10);
+      const t0 = performance.now();
+      const dur = 900 + Math.min(600, end / 4);
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const v = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        el.textContent = text.replace(m[0], v.toLocaleString('en-US'));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-count-up]').forEach((el) => io.observe(el));
 }

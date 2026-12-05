@@ -8,7 +8,7 @@
 
 export const ASPECT = 2;
 
-export type Mode = 'hero' | 'lost' | 'peek';
+export type Mode = 'hero' | 'lost' | 'ocean';
 
 export type Scene = {
   cols: number;
@@ -19,7 +19,6 @@ export type Scene = {
   blink?: number; // 0 open, 1 shut
   wave?: number; // 0 arm down, 1 arm fully raised
   bubble?: string; // speech bubble text, '' for none
-  rise?: number; // peek mode: 0 hidden, 1 fully up
 };
 
 export type Frame = { fg: string; bg: string };
@@ -152,16 +151,9 @@ export function frame(s: Scene): Frame {
   const W = cols, H = rows * ASPECT;
 
   // Rig size and place.
-  let R: number, cx: number, ground: number;
-  if (mode === 'peek') {
-    R = Math.min(H * 0.9, 16);
-    cx = W * 0.5;
-    ground = H + R * 0.25 + (1 - (s.rise ?? 1)) * (R * 1.6);
-  } else {
-    R = Math.min(H * 0.25, W * 0.1);
-    cx = mode === 'lost' ? W * 0.5 : W * 0.66;
-    ground = H - 3.2;
-  }
+  const R = Math.min(H * 0.25, W * 0.1);
+  const cx = mode === 'lost' ? W * 0.5 : W * 0.66;
+  const ground = H - 3.2;
   const armW = R * 0.42;
   const legLen = R * 0.62;
   const bodyH = R * 1.62;
@@ -170,7 +162,7 @@ export function frame(s: Scene): Frame {
   const k: Rig = {
     cx,
     R,
-    headY: mode === 'peek' ? ground : bodyTop - 1.1,
+    headY: bodyTop - 1.1,
     bodyTop,
     bodyBot,
     armW,
@@ -181,7 +173,7 @@ export function frame(s: Scene): Frame {
     antenna: Math.sin(t * 1.7) * 0.05 + (mode === 'lost' ? 0.18 : 0),
     tilt: mode === 'lost' ? Math.sin(t * 0.8) * 0.12 - 0.14 : 0,
     time: t,
-    headOnly: mode === 'peek',
+    headOnly: false,
     eyes: true,
   };
   const noEyes: Rig = { ...k, eyes: false };
@@ -189,7 +181,7 @@ export function frame(s: Scene): Frame {
   const L = { x: -0.55, y: -0.83 }; // light from the upper left
   const fg: string[][] = [];
   const bg: string[][] = [];
-  const glowX = cx, glowY = mode === 'peek' ? H : (k.headY + bodyBot) / 2;
+  const glowX = cx, glowY = (k.headY + bodyBot) / 2;
 
   for (let r = 0; r < rows; r++) {
     const fgRow: string[] = [];
@@ -218,11 +210,9 @@ export function frame(s: Scene): Frame {
       // Background: dark at the top, grey at the bottom, a soft glow behind the robot, a dither for texture.
       let g = clamp(py / H) * 0.55;
       g += 0.28 * Math.exp(-((px - glowX) ** 2 / (R * R * 7) + (py - glowY) ** 2 / (R * R * 9)));
-      if (mode !== 'peek') {
-        // floor shadow under the feet
-        const fx = (px - cx) / (R * 1.9), fy = (py - ground) / 1.6;
-        g -= 0.35 * Math.exp(-(fx * fx + fy * fy));
-      }
+      // floor shadow under the feet
+      const fx = (px - cx) / (R * 1.9), fy = (py - ground) / 1.6;
+      g -= 0.35 * Math.exp(-(fx * fx + fy * fy));
       const bayer = BAYER[r % 4][c % 4];
       let bch = ' ';
       const inSilhouette = cover <= 0.02 && robotSDF(px, py, noEyes) < 0;
@@ -261,4 +251,118 @@ const BAYER = [
 function hash(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
+}
+
+// --- the ocean (footer) -------------------------------------------------------------------------------------------------
+// Waves in the background layer, the robot's head bobbing in the water in the foreground layer. Every click drops a drop:
+// it falls, lands, and sends a ripple out both ways ("from each drop, doth the ocean rise").
+
+export type Drop = { x: number; t0: number }; // x in columns, t0 in seconds (same clock as `t`)
+
+export type OceanScene = {
+  cols: number;
+  rows: number;
+  t: number;
+  look?: { x: number; y: number };
+  blink?: number;
+  drops?: Drop[];
+  robotX?: number; // 0..1 across the width
+  robot?: boolean; // false: just the sea
+};
+
+const FALL = 0.45; // seconds a drop takes to fall
+
+export function ocean(s: OceanScene): Frame {
+  const { cols, rows, t } = s;
+  const W = cols, H = rows * ASPECT;
+  const level = H * 0.6;
+  const drops = s.drops ?? [];
+
+  const surface = (x: number) => {
+    let y =
+      level +
+      2.3 * Math.sin(x * 0.07 + t * 1.15) +
+      1.3 * Math.sin(x * 0.17 - t * 0.85 + 1.7) +
+      0.6 * Math.sin(x * 0.41 + t * 1.9 + 0.4);
+    for (const d of drops) {
+      const age = t - d.t0 - FALL;
+      if (age < 0) continue;
+      const dist = Math.abs(x - d.x);
+      const front = age * 22;
+      const amp = 2.6 * Math.exp(-age * 1.1);
+      y -= amp * Math.exp(-(((dist - front) / 3.2) ** 2)) * Math.cos((dist - front) * 0.9);
+      y += 1.6 * Math.exp(-age * 5) * Math.exp(-((dist / 2.2) ** 2)); // the dip where it lands
+    }
+    return y;
+  };
+
+  // The head, floating: it rides the swell under it and tilts with the slope.
+  const R = Math.min(H * 0.22, 9);
+  const cx = W * (s.robotX ?? 0.88);
+  const sy = surface(cx);
+  const slope = (surface(cx + R) - surface(cx - R)) / (2 * R);
+  const k: Rig = {
+    cx, R, headY: sy + R * 0.18, bodyTop: 0, bodyBot: 0, armW: 1, legLen: 0, wave: 0,
+    look: s.look ?? { x: 0, y: 0 }, blink: clamp(s.blink ?? 0), antenna: Math.sin(t * 2.1) * 0.08,
+    tilt: Math.atan(slope) * 0.9, time: t, headOnly: true, eyes: true,
+  };
+  const noEyes: Rig = { ...k, eyes: false };
+
+  const fg: string[][] = [];
+  const bg: string[][] = [];
+  const surf: number[] = [];
+  for (let c = 0; c < cols; c++) surf.push(surface(c + 0.5));
+
+  for (let r = 0; r < rows; r++) {
+    const fgRow: string[] = [];
+    const bgRow: string[] = [];
+    for (let c = 0; c < cols; c++) {
+      const px = c + 0.5, py = (r + 0.5) * ASPECT;
+      const y0 = surf[c];
+      const depth = py - y0;
+      let ch = ' ';
+      let bch = ' ';
+
+      if (depth < 0) {
+        // Above water: the head, and a few stars.
+        const d = s.robot === false ? Infinity : robotSDF(px, py, k);
+        const cover = clamp(0.5 - d / 1.1);
+        if (cover > 0.02) {
+          const e = 0.6;
+          const gx = robotSDF(px + e, py, k) - robotSDF(px - e, py, k);
+          const gy = robotSDF(px, py + e, k) - robotSDF(px, py - e, k);
+          const gl = Math.hypot(gx, gy) || 1;
+          const inner = clamp(-d / (R * 0.45));
+          const b = clamp((0.66 + 0.3 * ((gx / gl) * -0.55 + (gy / gl) * -0.83) * (1 - inner)) * mix(0.4, 1, cover));
+          ch = FG[Math.max(1, Math.round(b * (FG.length - 1)))];
+        } else if (s.robot === false || robotSDF(px, py, noEyes) >= 0) {
+          const star = hash(c, r);
+          if (py < level * 0.7 && star > 0.985) bch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '·';
+          else if (depth > -1.2) bch = '.'; // spray just above the crest
+        }
+      } else if (depth < 1.6) {
+        // The crest line, drawn by slope.
+        const sl = surf[Math.min(cols - 1, c + 1)] - surf[Math.max(0, c - 1)];
+        bch = sl < -0.9 ? '/' : sl > 0.9 ? '\\' : depth < 0.7 ? '~' : '-';
+      } else {
+        // Under the surface: drifting ripples that thin out with depth.
+        const ripple = 0.5 + 0.5 * Math.sin(px * 0.32 + py * 0.9 - t * 2.2 + Math.sin(px * 0.05 + t * 0.4) * 2);
+        const v = clamp(Math.exp(-depth / 14) * (0.45 + 0.55 * ripple)) + BAYER[r % 4][c % 4] * 0.3 - 0.1;
+        bch = ' .-~≈'[clamp(Math.round(v * 4), 0, 4)];
+      }
+
+      // A falling drop.
+      for (const d of drops) {
+        const a = t - d.t0;
+        if (a < 0 || a > FALL) continue;
+        const dy = (a / FALL) ** 2 * surface(d.x);
+        if (Math.abs(px - d.x) < 0.6 && Math.abs(py - dy) < 1.1) { ch = 'o'; bch = ' '; }
+      }
+      fgRow.push(ch);
+      bgRow.push(ch !== ' ' ? ' ' : bch);
+    }
+    fg.push(fgRow);
+    bg.push(bgRow);
+  }
+  return { fg: fg.map((r) => r.join('')).join('\n'), bg: bg.map((r) => r.join('')).join('\n') };
 }

@@ -1,7 +1,7 @@
 ---
 // An ASCII scene. The build renders one still frame into the HTML (so the picture is there with JavaScript off, and
 // with reduced motion); src/scripts/art.ts animates it afterwards.
-import { frame, type Mode } from '../lib/robot';
+import { frame, ocean, type Mode } from '../lib/robot';
 
 interface Props {
   mode?: Mode;
@@ -9,10 +9,14 @@ interface Props {
   rows?: number;
   bubble?: string;
   credit?: boolean;
+  robot?: boolean; // ocean only: the bobbing head
   label: string;
 }
-const { mode = 'hero', cols = 160, rows = 40, bubble = '', credit = false, label } = Astro.props;
-const still = frame({ cols, rows, t: 0.62, mode, wave: mode === 'hero' ? 1 : 0, bubble, look: { x: mode === 'hero' ? -0.7 : 0, y: 0 }, rise: 1 });
+const { mode = 'hero', cols = 160, rows = 40, bubble = '', credit = false, robot = true, label } = Astro.props;
+const still =
+  mode === 'ocean'
+    ? ocean({ cols, rows, t: 0.8, robot })
+    : frame({ cols, rows, t: 0.62, mode, wave: mode === 'hero' ? 1 : 0, bubble, look: { x: mode === 'hero' ? -0.7 : 0, y: 0 } });
 ---
 <div
   class="art"
@@ -21,7 +25,9 @@ const still = frame({ cols, rows, t: 0.62, mode, wave: mode === 'hero' ? 1 : 0, 
   data-cols={cols}
   data-rows={rows}
   data-bubble={bubble}
+  data-robot={robot ? undefined : 'off'}
 >
+  <slot />
   <div role="img" aria-label={label}>
     <pre class="art__layer art__bg" aria-hidden="true">{still.bg}</pre>
     <pre class="art__layer art__fg" aria-hidden="true">{still.fg}</pre>

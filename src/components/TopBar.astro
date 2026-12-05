@@ -6,7 +6,7 @@ import { href, site } from '../data/site';
 ---
 <header class="bar" data-bar>
   <div class="bar__left">
-    <span class="bar__where"><Icon name="pin" />{site.location}</span>
+    <span class="bar__where"><Icon name="pin" /><span>{site.location}</span></span>
     <a class="bar__who" href={href('')} tabindex="-1" aria-hidden="true">
       <Image src={avatar} alt="" width={48} height={48} />
       {site.name}
@@ -17,6 +17,10 @@ import { href, site } from '../data/site';
     <time data-clock data-zone={site.timeZone}>--:--</time>
     {site.timeZoneLabel}
   </span>
+  <button class="bar__btn" type="button" data-motion-toggle aria-label="Pause animations" aria-pressed="false">
+    <Icon name="pause" class="i i-pause" />
+    <Icon name="play" class="i i-play" />
+  </button>
   <button class="bar__btn" type="button" data-theme-toggle aria-label="Light theme" aria-pressed="false">
     <Icon name="sun" class="i i-moon" />
     <Icon name="moon" class="i i-sun" />
@@ -26,5 +30,7 @@ import { href, site } from '../data/site';
   (function () {
     var b = document.querySelector('[data-theme-toggle]');
     if (b) b.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'light'));
+    var m = document.querySelector('[data-motion-toggle]');
+    if (m && document.documentElement.dataset.motion === 'off') { m.setAttribute('aria-pressed', 'true'); m.setAttribute('aria-label', 'Play animations'); }
   })();
 </script>

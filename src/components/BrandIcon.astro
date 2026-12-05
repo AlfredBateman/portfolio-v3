@@ -1,11 +1,31 @@
 ---
+// One logo, whatever its source: a simple-icons slug (inlined SVG), an image file (on a light tile when the logo is dark),
+// an interface glyph, or a two-letter monogram. Always decorative: the name is next to it as text.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
 import { brand, monogram } from '../lib/brands';
-interface Props { slug?: string; name: string; monoClass?: string }
-const { slug, name, monoClass = 'chip__mono' } = Astro.props;
+
+interface Props {
+  name: string;
+  slug?: string;
+  logo?: ImageMetadata;
+  tile?: boolean;
+  glyph?: string;
+  size?: number; // rendered size in CSS px, for picking the image resolution
+  monoClass?: string;
+}
+const { name, slug, logo, tile = false, glyph, size = 16, monoClass = 'chip__mono' } = Astro.props;
 const b = brand(slug);
 ---
 {b ? (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`--brand:${b.color}`}><path d={b.path} /></svg>
+  <svg class="brand" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`--brand:${b.color}`}><path d={b.path} /></svg>
+) : logo ? (
+  <span class:list={['logo', { 'logo--tile': tile }]} aria-hidden="true">
+    <Image src={logo} alt="" width={size * 2} height={Math.round((size * 2 * logo.height) / logo.width)} loading="lazy" />
+  </span>
+) : glyph ? (
+  <Icon name={glyph} class="i brand" />
 ) : (
   <span class={monoClass} aria-hidden="true">{monogram(name)}</span>
 )}

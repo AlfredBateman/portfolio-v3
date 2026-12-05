@@ -28,16 +28,16 @@ const T = {
     <Image class="who__avatar" src={avatar} alt={site.avatarAlt} width={184} height={184} loading="eager" />
     <h1 class="who__name" id="name">{site.name}</h1>
     <p class="who__role">{site.role}</p>
-    <p class="who__status"><span class="dot" aria-hidden="true"></span>Open to SDE roles: internships now, full-time from 2027</p>
+    <p class="who__status"><span class="dot" aria-hidden="true"></span>Open to internships</p>
     <div class="who__links">
       <a class="icon-btn" href={github.href} rel="noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a>
       <a class="icon-btn" href={linkedin.href} rel="noopener" target="_blank" aria-label="LinkedIn"><Icon name="linkedin" /></a>
       <a class="icon-btn" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`}><Icon name="mail" /></a>
-      <a class="btn btn--accent" href={href(site.resume)} download><Icon name="download" />Résumé (PDF)</a>
+      <a class="btn btn--accent btn--dl" href={href(site.resume)} download><Icon name="download" />Résumé (PDF)</a>
     </div>
   </section>
 
-  <section class="section" id="about" aria-labelledby="about-title">
+  <section class="section reveal" id="about" aria-labelledby="about-title">
     <h2 class="label" id="about-title"><span class="label__num">01</span>About<span class="label__rule"></span></h2>
     <div class="prose">
       <p>
@@ -60,13 +60,13 @@ const T = {
       <p>Next I want to do that work on a team that ships.</p>
     </div>
     <dl class="facts">
-      <div><dt>projects</dt><dd>{projects.length}</dd></div>
-      <div><dt>live in production</dt><dd>{live}</dd></div>
-      <div><dt>automated tests</dt><dd>{testsLabel}</dd></div>
+      <div><dt>projects</dt><dd data-count-up>{projects.length}</dd></div>
+      <div><dt>live in production</dt><dd data-count-up>{live}</dd></div>
+      <div><dt>automated tests</dt><dd data-count-up>{testsLabel}</dd></div>
     </dl>
   </section>
 
-  <section class="section" id="projects" aria-labelledby="projects-title" data-carousel>
+  <section class="section reveal" id="projects" aria-labelledby="projects-title" data-carousel>
     <h2 class="label" id="projects-title">
       <span class="label__num">02</span>Projects<span class="label__rule"></span>
       <span class="carousel__nav">
@@ -80,10 +80,10 @@ const T = {
     </ul>
   </section>
 
-  <section class="section" id="education" aria-labelledby="education-title">
+  <section class="section reveal" id="education" aria-labelledby="education-title">
     <h2 class="label" id="education-title"><span class="label__num">03</span>Education<span class="label__rule"></span></h2>
     <div class="entry">
-      <span class="mark" aria-hidden="true"><Icon name="cap" /></span>
+      <span class="mark mark--logo"><BrandIcon name={about.education.school} logo={about.education.logo} size={40} /></span>
       <div>
         <div class="entry__head">
           <h3 class="entry__title">{about.education.degree}</h3>
@@ -99,12 +99,12 @@ const T = {
     </div>
   </section>
 
-  <section class="section" id="certifications" aria-labelledby="certs-title">
+  <section class="section reveal" id="certifications" aria-labelledby="certs-title">
     <h2 class="label" id="certs-title"><span class="label__num">04</span>Certifications<span class="label__rule"></span></h2>
     <ul class="list">
       {about.certifications.map((c) => (
         <li>
-          <span class="list__icon"><BrandIcon slug={c.icon} name={c.issuer} /></span>
+          <span class="list__icon"><BrandIcon name={c.issuer} slug={c.icon} logo={c.logo} tile={c.tile} glyph={c.glyph} size={20} /></span>
           <span class="list__name">{c.name}</span>
           <span class="list__aside">{c.issuer}</span>
         </li>
@@ -112,25 +112,34 @@ const T = {
     </ul>
   </section>
 
-  <section class="section" id="stack" aria-labelledby="stack-title">
+  <section class="section reveal" id="stack" aria-labelledby="stack-title">
     <h2 class="label" id="stack-title"><span class="label__num">05</span>Stack<span class="label__rule"></span></h2>
     <div class="stack">
       {about.stack.map((g) => (
         <div class="stack__row">
           <h3 class="stack__group">{g.group}</h3>
           <ul class="stack__items">
-            {g.items.map((t) => <li class="chip"><BrandIcon slug={t.icon} name={t.name} />{t.name}</li>)}
+            {g.items.map((t, i) => <li class="chip" style={`--i:${i}`}><BrandIcon name={t.name} slug={t.icon} logo={t.logo} tile={t.tile} glyph={t.glyph} size={16} />{t.name}</li>)}
           </ul>
         </div>
       ))}
     </div>
   </section>
 
-  <div class="split" id="contact">
+  <div class="split reveal" id="contact">
     <section aria-labelledby="contact-title">
       <h2 class="label" id="contact-title"><span class="label__num">06</span>Contact</h2>
       <dl class="kv">
-        <div><dt><Icon name="mail" />Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div>
+          <dt><Icon name="mail" />Email</dt>
+          <dd class="kv__email">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <button class="copy" type="button" data-copy={site.email} aria-label="Copy email address">
+              <Icon name="copy" class="i copy__idle" /><Icon name="check" class="i copy__done" />
+            </button>
+            <span class="copy__toast" role="status" data-copy-status></span>
+          </dd>
+        </div>
         <div><dt><Icon name="github" />GitHub</dt><dd><a href={github.href} rel="noopener" target="_blank">{github.handle}</a></dd></div>
         <div><dt><Icon name="linkedin" />LinkedIn</dt><dd><a href={linkedin.href} rel="noopener" target="_blank">{linkedin.handle}</a></dd></div>
         <div><dt><Icon name="file" />Résumé</dt><dd><a href={href(site.resume)} download>Download PDF</a></dd></div>

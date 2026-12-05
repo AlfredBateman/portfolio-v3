@@ -3,6 +3,16 @@
 import type { ImageMetadata } from 'astro';
 import apCompare from '../assets/agentprobe/compare.png';
 import apOverview from '../assets/agentprobe/overview.png';
+import agentprobeLogo from '../assets/logos/agentprobe.svg';
+import stockpilotLogo from '../assets/logos/stockpilot.svg';
+import investorlensLogo from '../assets/logos/investorlens.svg';
+import canvaslintLogo from '../assets/logos/canvaslint.png';
+import chitkaraLogo from '../assets/logos/chitkara.svg';
+import awsLogo from '../assets/logos/aws.svg';
+import playwrightLogo from '../assets/logos/playwright.svg';
+import litellmLogo from '../assets/logos/litellm.png';
+import zustandLogo from '../assets/logos/zustand.png';
+import springboardLogo from '../assets/logos/springboard.png';
 
 export type Step = { label: string; note: string };
 export type Detail = { stat: string; label: string; text: string };
@@ -11,6 +21,8 @@ export type Shot = { src: ImageMetadata; alt: string; caption: string };
 export type Project = {
   slug: string;
   title: string;
+  logo: ImageMetadata; // AgentProbe and InvestorLens have no logo of their own: theirs are placeholder marks
+
   summary: string; // one sentence: what it is, for whom
   tagline: string; // a few words, for the hero strip
   kind: string;
@@ -30,6 +42,11 @@ export type Project = {
   live?: string;
   shots?: Shot[]; // screenshots of the shipped product, shown under "Where it ended up"
 };
+
+// How a logo is drawn: a simple-icons slug (`icon`), an image file (`logo`, on a light tile when `tile` is set because
+// the logo is dark), or an interface glyph (`glyph`). With none of them, a two-letter monogram.
+export type Mark = { icon?: string; logo?: ImageMetadata; tile?: boolean; glyph?: string };
+export type Tech = { name: string } & Mark;
 
 // Every internal URL goes through here: the site is served from /portfolio-v3/ on GitHub Pages.
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -59,6 +76,7 @@ export const site = {
 export const projects: Project[] = [
   {
     slug: 'agentprobe',
+    logo: agentprobeLogo,
     title: 'AgentProbe',
     tagline: 'LLM agent testing',
     summary: 'Regression testing for LLM agents: run each case again and again, judge the whole trace, and fail the build only when the change is real.',
@@ -115,6 +133,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'stockpilot',
+    logo: stockpilotLogo,
     title: 'StockPilot',
     tagline: 'Plain-English screener',
     summary: 'A screener for about 100 NIFTY stocks that understands plain English, and keeps working when the network does not.',
@@ -158,6 +177,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'investorlens',
+    logo: investorlensLogo,
     title: 'InvestorLens',
     tagline: 'UX research workspace',
     summary: 'A UX research workspace that links interviews to findings, personas and journey maps, with AI transcript analysis that has to show its quotes.',
@@ -200,6 +220,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'canvaslint',
+    logo: canvaslintLogo,
     title: 'CanvasLint',
     tagline: 'Canvas 2D debugger',
     summary: 'A Chrome DevTools extension that records every Canvas 2D call, replays it on a timeline, and lints it.',
@@ -245,6 +266,7 @@ export const testsLabel = `${(Math.floor(projects.reduce((n, p) => n + p.tests, 
 export const about = {
   education: {
     school: 'Chitkara University',
+    logo: chitkaraLogo,
     degree: 'Bachelor of Engineering, Computer Science Engineering',
     place: 'Himachal Pradesh, India',
     when: 'Expected August 2027',
@@ -255,7 +277,7 @@ export const about = {
   stack: [
     { group: 'Languages', items: [
       { name: 'Python', icon: 'python' }, { name: 'TypeScript', icon: 'typescript' }, { name: 'JavaScript', icon: 'javascript' },
-      { name: 'Java', icon: 'openjdk' }, { name: 'C++', icon: 'cplusplus' }, { name: 'C', icon: 'c' }, { name: 'SQL' },
+      { name: 'Java', icon: 'openjdk' }, { name: 'C++', icon: 'cplusplus' }, { name: 'C', icon: 'c' }, { name: 'SQL', glyph: 'db' },
     ] },
     { group: 'Backend', items: [
       { name: 'FastAPI', icon: 'fastapi' }, { name: 'Node.js', icon: 'nodedotjs' }, { name: 'Express', icon: 'express' },
@@ -263,28 +285,28 @@ export const about = {
     ] },
     { group: 'Frontend', items: [
       { name: 'React', icon: 'react' }, { name: 'Next.js', icon: 'nextdotjs' }, { name: 'Tailwind CSS', icon: 'tailwindcss' },
-      { name: 'Zustand' }, { name: 'Vite', icon: 'vite' }, { name: 'Chrome MV3', icon: 'googlechrome' },
+      { name: 'Zustand', logo: zustandLogo }, { name: 'Vite', icon: 'vite' }, { name: 'Chrome MV3', icon: 'googlechrome' },
     ] },
     { group: 'Data', items: [
       { name: 'PostgreSQL', icon: 'postgresql' }, { name: 'MongoDB Atlas', icon: 'mongodb' }, { name: 'SQLite', icon: 'sqlite' },
     ] },
     { group: 'Testing', items: [
-      { name: 'pytest', icon: 'pytest' }, { name: 'Vitest', icon: 'vitest' }, { name: 'Playwright' },
+      { name: 'pytest', icon: 'pytest' }, { name: 'Vitest', icon: 'vitest' }, { name: 'Playwright', logo: playwrightLogo },
     ] },
     { group: 'AI', items: [
-      { name: 'Gemini API', icon: 'googlegemini' }, { name: 'LiteLLM' }, { name: 'MCP', icon: 'modelcontextprotocol' },
+      { name: 'Gemini API', icon: 'googlegemini' }, { name: 'LiteLLM', logo: litellmLogo }, { name: 'MCP', icon: 'modelcontextprotocol' },
     ] },
     { group: 'Infra', items: [
-      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS' },
+      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS', logo: awsLogo, tile: true },
       { name: 'Linux', icon: 'linux' }, { name: 'Git', icon: 'git' }, { name: 'Vercel', icon: 'vercel' }, { name: 'Render', icon: 'render' },
     ] },
-  ] as { group: string; items: { name: string; icon?: string }[] }[],
+  ] as { group: string; items: Tech[] }[],
   certifications: [
-    { name: 'AWS Cloud Practitioner Essentials', issuer: 'AWS' },
-    { name: 'AWS Cloud Quest: Cloud Practitioner', issuer: 'AWS' },
+    { name: 'AWS Cloud Practitioner Essentials', issuer: 'AWS', logo: awsLogo, tile: true },
+    { name: 'AWS Cloud Quest: Cloud Practitioner', issuer: 'AWS', logo: awsLogo, tile: true },
     { name: 'Nutanix Hybrid Cloud Fundamentals (NHCF)', issuer: 'Nutanix', icon: 'nutanix' },
-    { name: 'Python Foundation, Software Development & Testing Fundamentals, Programming Fundamentals using Python', issuer: 'Infosys Springboard' },
-  ] as { name: string; issuer: string; icon?: string }[],
+    { name: 'Python Foundation, Software Development & Testing Fundamentals, Programming Fundamentals using Python', issuer: 'Infosys Springboard', logo: springboardLogo },
+  ] as ({ name: string; issuer: string } & Mark)[],
   // Drafted from the résumé, to edit.
   bio: [
     'I’m a final-year computer science student at Chitkara University, and I build backend and full-stack software.',

@@ -40,8 +40,11 @@ const num = () => String(++n).padStart(2, '0');
   </nav>
 
   <header class="case-head" data-identity>
-    <p class="case-head__tag">{p.tagline}</p>
-    <h1 class="case-head__title">{p.title}</h1>
+    <div class="case-head__top">
+      <Image class="case-head__logo" src={p.logo} alt="" width={112} height={112} style={`view-transition-name:logo-${p.slug}`} />
+      <p class="case-head__tag">{p.tagline}</p>
+    </div>
+    <h1 class="case-head__title"><span style={`view-transition-name:title-${p.slug}`}>{p.title}</span></h1>
     <p class="case-head__summary">{p.summary}</p>
     <div class="case-head__links">
       <a class="btn btn--accent" href={p.repo} rel="noopener" target="_blank"><Icon name="github" />Source on GitHub</a>
@@ -113,7 +116,7 @@ const num = () => String(++n).padStart(2, '0');
   </section>
 
   <nav class="pager" aria-label="More projects">
-    <a href={href(`work/${prev.slug}/`)}><span>← Previous</span><b>{prev.title}</b></a>
-    <a href={href(`work/${next.slug}/`)}><span>Next →</span><b>{next.title}</b></a>
+    <a href={href(`work/${prev.slug}/`)} rel="prev"><span><Icon name="left" />Previous</span><b>{prev.title}</b></a>
+    <a href={href(`work/${next.slug}/`)} rel="next"><span>Next<Icon name="right" /></span><b>{next.title}</b></a>
   </nav>
 </Base>

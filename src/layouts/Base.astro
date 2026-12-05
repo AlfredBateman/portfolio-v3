@@ -11,9 +11,9 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
-  peek?: boolean; // the robot in the footer
+  oceanRobot?: boolean; // the robot's head in the footer's sea
 }
-const { title, description = site.description, image = 'og.png', noindex = false, peek = true } = Astro.props;
+const { title, description = site.description, image = 'og.png', noindex = false, oceanRobot = true } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL(href(image), Astro.site ?? site.url).href;
@@ -65,6 +65,7 @@ const jsonLd = {
         try { saved = localStorage.getItem('theme'); } catch (e) {}
         var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         root.dataset.theme = theme;
+        try { if (localStorage.getItem('motion') === 'off') root.dataset.motion = 'off'; } catch (e) {}
         if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f6f2');
       })();
     </script>
@@ -76,7 +77,7 @@ const jsonLd = {
       <main id="main" tabindex="-1">
         <slot />
       </main>
-      <Footer peek={peek} />
+      <Footer robot={oceanRobot} />
     </div>
     <script>
       import '../scripts/site';

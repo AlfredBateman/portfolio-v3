@@ -1,14 +1,19 @@
 ---
 import Art from './Art.astro';
+import Icon from './Icon.astro';
 import { site } from '../data/site';
 
-const { peek = true } = Astro.props as { peek?: boolean };
+const { robot = true } = Astro.props as { robot?: boolean };
 ---
 <footer class="foot">
-  {peek && <Art mode="peek" rows={12} label="The Android robot's head peeking up from the bottom of the page." />}
+  <Art mode="ocean" rows={24} robot={robot} label={`ASCII ocean waves rolling under a night sky${robot ? ", with the Android robot's head bobbing in the water" : ""}.`}>
+    <blockquote class="foot__quote">
+      <p>from each drop, doth the ocean rise</p>
+    </blockquote>
+  </Art>
   <div class="foot__text">
     <p>© {new Date().getFullYear()} {site.name}</p>
-    <p>Built with Astro. No trackers, no cookies.</p>
-    <p><a href="#main">Back to top ↑</a></p>
+    <span class="foot__hint">Tap or click the sea to add a drop.</span>
+    <p><a class="foot__top" href="#main">Back to top <Icon name="up" /></a></p>
   </div>
 </footer>
