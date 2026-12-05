@@ -8,7 +8,7 @@ export default defineConfig({
   site: 'https://alfredbateman.github.io',
   base: '/portfolio-v3',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') && !page.includes('/about') })],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   build: { inlineStylesheets: 'auto' },
 });

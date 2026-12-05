@@ -1,21 +1,19 @@
 ---
-import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
 import { href, site } from '../data/site';
-import archivoUrl from '../fonts/archivo-100_900-normal.woff2?url';
-import Header from '../components/Header.astro';
+import TopBar from '../components/TopBar.astro';
 import Footer from '../components/Footer.astro';
-import '../styles/tokens.css';
-import '../styles/engine.css';
-import '../styles/site.css';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
-  current?: 'home' | 'work' | 'about';
-  lost?: boolean; // the 404: the compass has nothing to point at
+  noindex?: boolean;
+  peek?: boolean; // the robot in the footer
 }
-const { title, description = site.description, image = 'og.png', current, lost = false } = Astro.props;
+const { title, description = site.description, image = 'og.png', noindex = false, peek = true } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = new URL(href(image), Astro.site ?? site.url).href;
@@ -32,18 +30,19 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang="en" transition:animate="none" class={lost ? 'is-lost' : undefined}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#EDEEEA" />
-    <link rel="icon" href={href("favicon.svg")} type="image/svg+xml" />
-    <link rel="icon" href={href("favicon-32.png")} sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href={href("apple-touch-icon.png")} />
-    <link rel="sitemap" href={href("sitemap-index.xml")} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0b0c0c" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
@@ -57,28 +56,31 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
     <script is:inline>
-      document.documentElement.classList.add('js');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        root.dataset.theme = theme;
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f6f2');
+      })();
     </script>
-    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <div id="curtain" transition:persist="curtain" aria-hidden="true">
-      <div class="curtain__panel"><p class="curtain__label" data-curtain-label></p></div>
+    <div class="shell">
+      <TopBar />
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <Footer peek={peek} />
     </div>
-    <Header current={current} lost={lost} />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <Footer />
     <script>
-      import { start } from '../engine/astro';
-      import { setupMotion } from '../motion/setup';
-      start(setupMotion);
+      import '../scripts/site';
+      import '../scripts/art';
     </script>
   </body>
 </html>

@@ -1,0 +1,38 @@
+---
+// An ASCII scene. The build renders one still frame into the HTML (so the picture is there with JavaScript off, and
+// with reduced motion); src/scripts/art.ts animates it afterwards.
+import { frame, type Mode } from '../lib/robot';
+
+interface Props {
+  mode?: Mode;
+  cols?: number;
+  rows?: number;
+  bubble?: string;
+  credit?: boolean;
+  label: string;
+}
+const { mode = 'hero', cols = 160, rows = 40, bubble = '', credit = false, label } = Astro.props;
+const still = frame({ cols, rows, t: 0.62, mode, wave: mode === 'hero' ? 1 : 0, bubble, look: { x: mode === 'hero' ? -0.7 : 0, y: 0 }, rise: 1 });
+---
+<div
+  class="art"
+  style={`--cols:${cols};--rows:${rows}`}
+  data-art={mode}
+  data-cols={cols}
+  data-rows={rows}
+  data-bubble={bubble}
+>
+  <div role="img" aria-label={label}>
+    <pre class="art__layer art__bg" aria-hidden="true">{still.bg}</pre>
+    <pre class="art__layer art__fg" aria-hidden="true">{still.fg}</pre>
+  </div>
+  {credit && (
+    <a
+      class="art__credit"
+      href="https://developer.android.com/distribute/marketing-tools/brand-guidelines#android_robot"
+      rel="noopener"
+      target="_blank"
+      title="The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License."
+    >Android robot by Google, CC BY 3.0</a>
+  )}
+</div>

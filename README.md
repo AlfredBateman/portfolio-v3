@@ -7,16 +7,19 @@ software engineer role (backend / full-stack).
 
 **Live:** https://alfredbateman.github.io/portfolio-v3/
 
-The site is built around a compass: a damped needle that rests at 045° (northeast), turns toward whatever you point at
-or tab to, spins when you flick the dial, sweeps across the screen between pages, and wanders lost on the 404. It covers four projects (AgentProbe,
-StockPilot, InvestorLens and CanvasLint), each with a live diagram of how it works, and a downloadable résumé.
+One dark column, dashed rules and Android green. The hero is the Android robot drawn in ASCII: it waves, blinks, says
+things and watches the pointer, and it peeks up again at the bottom of every page. The home page covers about, four
+projects (AgentProbe, StockPilot, InvestorLens and CanvasLint) in a carousel, education, certifications, stack and
+contact; each project has its own case-study page. A light theme is one click away.
 
 ## Stack
 
-- [Astro](https://astro.build) 7: static output, page transitions through the ClientRouter
-- [GSAP](https://gsap.com) + [Lenis](https://lenis.darkroom.engineering): one animation clock, smooth scroll
-- Plain CSS with design tokens (`src/styles/tokens.css`); Archivo and Anek Devanagari, self-hosted
-- No trackers, no cookies. About 63 KB of JS (gzipped) per page.
+- [Astro](https://astro.build) 7: static output, cross-document view transitions
+- Plain CSS in one file (`src/styles/global.css`); Geist and Geist Mono, self-hosted through Fontsource
+- Brand logos from [simple-icons](https://simpleicons.org), inlined at build time
+- No animation library: the ASCII robot is signed distance functions in `src/lib/robot.ts`, rendered once at build time
+  (so it shows with JavaScript off) and animated in the page by `src/scripts/art.ts`
+- No trackers, no cookies.
 
 ## Run it
 
@@ -34,9 +37,16 @@ overflow, no serious axe violations) and confirms reduced motion leaves all text
 
 ## Edit the content
 
-Everything visible lives in **`src/data/site.ts`**: name, links, email, the four projects (summary, pipeline steps,
-problem, idea, numbers, outcome, repo and live links), education, toolbox and certifications. The résumé served for
-download is `public/ishan-sharma-resume.pdf`; replace that file to update it.
+Everything visible lives in **`src/data/site.ts`**: name, location, links, email, the four projects (summary, pipeline
+steps, problem, idea, numbers, outcome, repo and live links), education, the grouped stack and certifications. The résumé
+served for download is `public/ishan-sharma-resume.pdf`; replace that file to update it.
+
+The avatar is a copy of the GitHub avatar in `src/assets/avatar.jpg`, so visitors never make a request to GitHub. After
+changing it on GitHub, refresh the copy:
+
+```bash
+curl -sSL -o src/assets/avatar.jpg "https://github.com/AlfredBateman.png?size=320"
+```
 
 ## Deploy (GitHub Pages)
 
@@ -58,11 +68,14 @@ Using a custom domain later? In `astro.config.mjs`, set `site` to the domain and
 
 ```
 src/data/site.ts          all content
-src/pages/                home, about, work/[slug], 404
-src/components/           compass, header, footer, project figures, waypoints
-src/motion/compass.ts     the needle: one spring-driven driver for every compass on the site
-src/motion/figures.ts     the live project diagrams
-src/motion/setup.ts       page transition (the needle sweep)
-src/engine/               scroll, reveals and page lifecycle
-DESIGN.md                 concept, art direction and the decisions behind them
+src/pages/                home, work/[slug], 404 (about/ redirects to the home page's About section)
+src/components/           top bar, footer, ASCII art, project card, icons
+src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the build and the browser)
+src/scripts/art.ts        animates the robot: waving, blinking, speech bubbles, eyes on the pointer
+src/scripts/site.ts       theme toggle, clock, top bar, project carousel
+src/styles/global.css     every style
+DESIGN.md                 the design system and the decisions behind it
 ```
+
+The Android robot is reproduced or modified from work created and shared by Google and used according to terms described
+in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).

@@ -38,8 +38,11 @@ export const href = (path = '') => `${BASE}/${path.replace(/^\//, '')}`;
 export const site = {
   name: 'Ishan Sharma',
   short: 'Ishan',
-  devanagari: 'ईशान',
   role: 'Software engineer, backend and full-stack',
+  location: 'Chandigarh, India',
+  timeZone: 'Asia/Kolkata',
+  timeZoneLabel: 'IST',
+  avatarAlt: 'Ishan’s GitHub avatar',
   url: 'https://alfredbateman.github.io/portfolio-v3',
   get description() {
     return `Ishan Sharma is a final-year computer science student who builds and tests backend and full-stack software: four projects, two of them live, ${testsLabel} automated tests.`;
@@ -48,8 +51,8 @@ export const site = {
   resume: 'ishan-sharma-resume.pdf',
   github: 'https://github.com/AlfredBateman',
   socials: [
-    { label: 'GitHub', href: 'https://github.com/AlfredBateman' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ishansharma1247' },
+    { label: 'GitHub', href: 'https://github.com/AlfredBateman', handle: 'AlfredBateman' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ishansharma1247', handle: '/in/ishansharma1247' },
   ],
 };
 
@@ -247,9 +250,41 @@ export const about = {
     when: 'Expected August 2027',
     core: ['Data structures and algorithms', 'Object-oriented programming', 'System design', 'Database management systems', 'Operating systems'],
   },
-  // The toolbox is evidence: each project's `stack` (above), then the rest of the résumé's skills here.
-  also: ['JavaScript', 'Java', 'C++', 'C', 'SQL', 'pytest', 'Vitest', 'Playwright', 'Tailwind CSS', 'LiteLLM', 'Model Context Protocol (MCP)', 'Linux', 'AWS', 'Git'],
-  certifications: ['AWS Cloud Practitioner Essentials', 'AWS Cloud Quest', 'Nutanix NHCF', 'Infosys Springboard (Python, Testing)'],
+  // The toolbox, grouped. Every entry comes from a project's `stack` (above) or the résumé's skills. `icon` is a
+  // simple-icons slug; entries without one get a monogram.
+  stack: [
+    { group: 'Languages', items: [
+      { name: 'Python', icon: 'python' }, { name: 'TypeScript', icon: 'typescript' }, { name: 'JavaScript', icon: 'javascript' },
+      { name: 'Java', icon: 'openjdk' }, { name: 'C++', icon: 'cplusplus' }, { name: 'C', icon: 'c' }, { name: 'SQL' },
+    ] },
+    { group: 'Backend', items: [
+      { name: 'FastAPI', icon: 'fastapi' }, { name: 'Node.js', icon: 'nodedotjs' }, { name: 'Express', icon: 'express' },
+      { name: 'Prisma', icon: 'prisma' }, { name: 'Zod', icon: 'zod' },
+    ] },
+    { group: 'Frontend', items: [
+      { name: 'React', icon: 'react' }, { name: 'Next.js', icon: 'nextdotjs' }, { name: 'Tailwind CSS', icon: 'tailwindcss' },
+      { name: 'Zustand' }, { name: 'Vite', icon: 'vite' }, { name: 'Chrome MV3', icon: 'googlechrome' },
+    ] },
+    { group: 'Data', items: [
+      { name: 'PostgreSQL', icon: 'postgresql' }, { name: 'MongoDB Atlas', icon: 'mongodb' }, { name: 'SQLite', icon: 'sqlite' },
+    ] },
+    { group: 'Testing', items: [
+      { name: 'pytest', icon: 'pytest' }, { name: 'Vitest', icon: 'vitest' }, { name: 'Playwright' },
+    ] },
+    { group: 'AI', items: [
+      { name: 'Gemini API', icon: 'googlegemini' }, { name: 'LiteLLM' }, { name: 'MCP', icon: 'modelcontextprotocol' },
+    ] },
+    { group: 'Infra', items: [
+      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS' },
+      { name: 'Linux', icon: 'linux' }, { name: 'Git', icon: 'git' }, { name: 'Vercel', icon: 'vercel' }, { name: 'Render', icon: 'render' },
+    ] },
+  ] as { group: string; items: { name: string; icon?: string }[] }[],
+  certifications: [
+    { name: 'AWS Cloud Practitioner Essentials', issuer: 'AWS' },
+    { name: 'AWS Cloud Quest: Cloud Practitioner', issuer: 'AWS' },
+    { name: 'Nutanix Hybrid Cloud Fundamentals (NHCF)', issuer: 'Nutanix', icon: 'nutanix' },
+    { name: 'Python Foundation, Software Development & Testing Fundamentals, Programming Fundamentals using Python', issuer: 'Infosys Springboard' },
+  ] as { name: string; issuer: string; icon?: string }[],
   // Drafted from the résumé, to edit.
   bio: [
     'I’m a final-year computer science student at Chitkara University, and I build backend and full-stack software.',

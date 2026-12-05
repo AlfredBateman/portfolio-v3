@@ -1,0 +1,11 @@
+---
+import { brand, monogram } from '../lib/brands';
+interface Props { slug?: string; name: string; monoClass?: string }
+const { slug, name, monoClass = 'chip__mono' } = Astro.props;
+const b = brand(slug);
+---
+{b ? (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={`--brand:${b.color}`}><path d={b.path} /></svg>
+) : (
+  <span class={monoClass} aria-hidden="true">{monogram(name)}</span>
+)}

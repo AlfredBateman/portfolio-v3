@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { href, type Project } from '../data/site';
+
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const state = p.status.split(' · ')[0];
+const kind = p.live ? 'live' : /development/i.test(p.status) ? 'dev' : 'released';
+const shown = p.stack.slice(0, 4);
+const more = p.stack.length - shown.length;
+---
+<div class="term" aria-hidden="true">
+  <div class="term__bar"><i></i><i></i><i></i><span>{p.slug} — how it works</span></div>
+  <ol class="term__steps">
+    {p.pipeline.map((s, i) => (
+      <li class="term__step" style={`--i:${i};--n:${p.pipeline.length}`}><div><b>{s.label}</b><span>{s.note}</span></div></li>
+    ))}
+  </ol>
+</div>
+<div class="card__body">
+  <div class="card__head">
+    <h3 class="card__title"><a href={href(`work/${p.slug}/`)}>{p.title}</a></h3>
+    <span class={`badge badge--${kind}`}><span class="dot" aria-hidden="true"></span>{state}</span>
+  </div>
+  <p class="card__kind">{p.kind} · {p.role}</p>
+  <p class="card__summary">{p.summary}</p>
+  <ul class="tags" aria-label="Stack">
+    {shown.map((t) => <li class="tag">{t}</li>)}
+    {more > 0 && <li class="tag tag--more">+{more} more</li>}
+  </ul>
+  <div class="card__foot">
+    <a class="btn" href={href(`work/${p.slug}/`)}>Case study <Icon name="right" /></a>
+    <a class="icon-btn" href={p.repo} rel="noopener" target="_blank" aria-label={`${p.title} source on GitHub`}><Icon name="github" /></a>
+    {p.live && <a class="icon-btn" href={p.live} rel="noopener" target="_blank" aria-label={`Open ${p.title} live`}><Icon name="out" /></a>}
+  </div>
+</div>
