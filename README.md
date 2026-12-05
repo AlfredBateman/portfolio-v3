@@ -7,9 +7,11 @@ software engineer role (backend / full-stack).
 
 **Live:** https://alfredbateman.github.io/portfolio-v3/
 
-One dark column, dashed rules and Android green. The hero is the Android robot drawn in ASCII: it waves, blinks, says
-things, watches the pointer and waves back when clicked. Every page ends on an ASCII ocean under the line "from each
-drop, doth the ocean rise": the robot's head bobs in the waves, and each click drops a drop that ripples out. A pause
+One dark column, dashed rules and Android green. The hero is an ASCII sun over a mountain ridge: a sleepy sun in a starry
+night sky (with the odd shooting star) in the dark theme, a bright one among drifting clouds and birds in the light theme.
+It watches the pointer, blinks, says a line now and then, and a click sets off a flare. Every page ends on an ASCII sea,
+night or day to match, under the line "from each drop, doth the ocean rise": the Android robot's head bobs in the waves,
+and each click drops a drop that ripples out. A pause
 button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page covers about, four
 projects (AgentProbe, StockPilot, InvestorLens and CanvasLint) in a carousel, education, certifications, stack and
 contact; each project has its own case-study page. A light theme is one click away.
@@ -66,6 +68,11 @@ The workflow in `.github/workflows/deploy.yml` builds and publishes the site on 
 Using a custom domain later? In `astro.config.mjs`, set `site` to the domain and remove `base`, then update
 `site.url` in `src/data/site.ts` and the sitemap line in `public/robots.txt`.
 
+## Screenshots
+
+Every project card and project page uses screenshots from that project's own repository (`docs/screenshots/`), copied
+into `src/assets/<project>/` and listed in `src/data/site.ts` (`cover` for the card, `shots` for the page).
+
 ## Logos
 
 Logos live in `src/assets/logos/` and are attached in `src/data/site.ts` (`logo`, or `icon` for a
@@ -88,7 +95,8 @@ src/data/site.ts          all content
 src/pages/                home, work/[slug], 404 (about/ redirects to the home page's About section)
 src/components/           top bar, footer, ASCII art, project card, icons
 src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the build and the browser)
-src/lib/robot.ts          ... and the ocean in the footer
+src/lib/robot.ts          ... and the sea in the footer
+src/lib/sky.ts            the hero: sun, sky and hills, night and day
 src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
 src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters
 src/styles/global.css     every style

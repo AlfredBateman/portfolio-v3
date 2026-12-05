@@ -1,22 +1,28 @@
 ---
-// An ASCII scene. The build renders one still frame into the HTML (so the picture is there with JavaScript off, and
-// with reduced motion); src/scripts/art.ts animates it afterwards.
-import { frame, ocean, type Mode } from '../lib/robot';
+// An ASCII scene. The build renders a still frame of each variant into the HTML (so the picture is there with JavaScript
+// off, and with reduced motion); src/scripts/art.ts animates the one the theme shows.
+//   sky:   the hero, a sun over the hills: night (dark theme) and day (light theme)
+//   ocean: the footer sea, the robot's head bobbing in it: night and day
+//   lost:  the 404 robot (one variant)
+import { frame, ocean } from '../lib/robot';
+import { sky } from '../lib/sky';
 
 interface Props {
-  mode?: Mode;
+  mode?: 'sky' | 'ocean' | 'lost';
   cols?: number;
   rows?: number;
   bubble?: string;
-  credit?: boolean;
   robot?: boolean; // ocean only: the bobbing head
   label: string;
 }
-const { mode = 'hero', cols = 160, rows = 40, bubble = '', credit = false, robot = true, label } = Astro.props;
-const still =
-  mode === 'ocean'
-    ? ocean({ cols, rows, t: 0.8, robot })
-    : frame({ cols, rows, t: 0.62, mode, wave: mode === 'hero' ? 1 : 0, bubble, look: { x: mode === 'hero' ? -0.7 : 0, y: 0 } });
+const { mode = 'sky', cols = 160, rows = 40, bubble = '', robot = true, label } = Astro.props;
+const T = 0.8;
+const variants =
+  mode === 'sky'
+    ? [{ name: 'night', f: sky({ cols, rows, t: T, day: false }) }, { name: 'day', f: sky({ cols, rows, t: T, day: true }) }]
+    : mode === 'ocean'
+      ? [{ name: 'night', f: ocean({ cols, rows, t: T, robot }) }, { name: 'day', f: ocean({ cols, rows, t: T, robot, day: true }) }]
+      : [{ name: 'always', f: frame({ cols, rows, t: 0.62, mode: 'lost', bubble }) }];
 ---
 <div
   class="art"
@@ -24,21 +30,16 @@ const still =
   data-art={mode}
   data-cols={cols}
   data-rows={rows}
-  data-bubble={bubble}
   data-robot={robot ? undefined : 'off'}
 >
   <slot />
   <div role="img" aria-label={label}>
-    <pre class="art__layer art__bg" aria-hidden="true">{still.bg}</pre>
-    <pre class="art__layer art__fg" aria-hidden="true">{still.fg}</pre>
+    {variants.map((v) => (
+      <div class="art__scene" data-variant={v.name}>
+        <pre class="art__layer art__bg" aria-hidden="true">{v.f.bg}</pre>
+        <pre class="art__layer art__mid" aria-hidden="true">{v.f.mid ?? ''}</pre>
+        <pre class="art__layer art__fg" aria-hidden="true">{v.f.fg}</pre>
+      </div>
+    ))}
   </div>
-  {credit && (
-    <a
-      class="art__credit"
-      href="https://developer.android.com/distribute/marketing-tools/brand-guidelines#android_robot"
-      rel="noopener"
-      target="_blank"
-      title="The Android robot is reproduced or modified from work created and shared by Google and used according to terms described in the Creative Commons 3.0 Attribution License."
-    >Android robot by Google, CC BY 3.0</a>
-  )}
 </div>

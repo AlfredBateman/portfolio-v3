@@ -3,6 +3,14 @@
 import type { ImageMetadata } from 'astro';
 import apCompare from '../assets/agentprobe/compare.png';
 import apOverview from '../assets/agentprobe/overview.png';
+import apLanding from '../assets/agentprobe/landing.png';
+import spAnswer from '../assets/stockpilot/ai-answer.png';
+import spWhy from '../assets/stockpilot/why-matched.png';
+import ilJourney from '../assets/investorlens/journey-map.png';
+import ilFindings from '../assets/investorlens/findings.png';
+import ilDashboard from '../assets/investorlens/dashboard.png';
+import clFindings from '../assets/canvaslint/findings.png';
+import clLive from '../assets/canvaslint/live.png';
 import agentprobeLogo from '../assets/logos/agentprobe.svg';
 import stockpilotLogo from '../assets/logos/stockpilot.svg';
 import investorlensLogo from '../assets/logos/investorlens.svg';
@@ -40,6 +48,7 @@ export type Project = {
   outcome: string;
   repo: string;
   live?: string;
+  cover: Shot; // the screenshot on the project's card; every screenshot comes from the project's own repository
   shots?: Shot[]; // screenshots of the shipped product, shown under "Where it ended up"
 };
 
@@ -118,6 +127,11 @@ export const projects: Project[] = [
       'A FastAPI and PostgreSQL backend with JWT authentication, a Next.js dashboard, a CLI, an SSRF guard, and a GitHub Actions integration that comments on pull requests. CI/CD deploys it to Vercel, Render and Neon.',
     repo: 'https://github.com/AlfredBateman/AgentProbe',
     live: 'https://agent-probe-umber.vercel.app',
+    cover: {
+      src: apLanding,
+      alt: 'The AgentProbe landing page: “Statistically-corrected, flakiness-aware regression detection for LLM agents.”',
+      caption: 'The landing page.',
+    },
     shots: [
       {
         src: apCompare,
@@ -174,6 +188,23 @@ export const projects: Project[] = [
       'Released as v1.2.0 and deployed on Render. Answers are cached, and because the rule parser runs offline, search keeps working even when the hosted model does not answer.',
     repo: 'https://github.com/AlfredBateman/StockPilot',
     live: 'https://stockpilot-hw7d.onrender.com',
+    cover: {
+      src: spAnswer,
+      alt: 'The StockPilot screener. The question “what is P/E” in the plain-English box gets an answer card explaining the price-to-earnings ratio, above preset searches such as Low Debt, Steady Profit.',
+      caption: 'Asking a question in plain English instead of building a filter.',
+    },
+    shots: [
+      {
+        src: spAnswer,
+        alt: 'The StockPilot screener. The question “what is P/E” in the plain-English box gets an answer card explaining the price-to-earnings ratio, above preset searches such as Low Debt, Steady Profit.',
+        caption: 'A question instead of a query: “what is P/E” is answered in place, and the presets below start a real search.',
+      },
+      {
+        src: spWhy,
+        alt: 'StockPilot results: 19 stocks in a table with ticker, sector, price, market cap, P/E, debt to equity and profit margin. Each row has a “Why?” note, such as “Profit margin 12.8%, above 0%” and “Debt/Equity 0.18×, below 0.5”.',
+        caption: '“Why this matched”: every result says which of your conditions it met, and by how much.',
+      },
+    ],
   },
   {
     slug: 'investorlens',
@@ -217,6 +248,28 @@ export const projects: Project[] = [
     outcome:
       'Released as v1.0.0 with a seeded sample study and a GitHub Actions pipeline that lints, type-checks, runs an AI self-check and builds.',
     repo: 'https://github.com/AlfredBateman/investorlens',
+    cover: {
+      src: ilJourney,
+      alt: 'An InvestorLens journey map, “First investment journey”: seven stages starting at Discover Platform, three of them (KYC, Fund Account, Place Investment) marked high friction and linked to findings and personas.',
+      caption: 'A journey map built from 14 interviews.',
+    },
+    shots: [
+      {
+        src: ilJourney,
+        alt: 'An InvestorLens journey map, “First investment journey”: seven stages starting at Discover Platform, three of them (KYC, Fund Account, Place Investment) marked high friction and linked to findings and personas.',
+        caption: 'The journey map of the sample study: three of seven stages are high friction, and each links to the findings behind it.',
+      },
+      {
+        src: ilFindings,
+        alt: 'The InvestorLens findings board with category, severity and persona filters, and cards such as “KYC rejections and retries give no…” marked Critical.',
+        caption: 'Findings, filterable by category, severity and persona, each counting the recommendations it led to.',
+      },
+      {
+        src: ilDashboard,
+        alt: 'The InvestorLens dashboard: 1 project, 14 interviews, 3 personas, 5 findings and 8 recommendations, with charts of findings by severity, category and platform, recommendations by status, and findings over time.',
+        caption: 'The dashboard for the sample study, with every chart driven by the same filters.',
+      },
+    ],
   },
   {
     slug: 'canvaslint',
@@ -256,6 +309,23 @@ export const projects: Project[] = [
     ],
     outcome: 'Still in development. Version 1.1.0 is on GitHub, built on Manifest V3, with an end-to-end privacy test.',
     repo: 'https://github.com/AlfredBateman/CanvasLint',
+    cover: {
+      src: clFindings,
+      alt: 'The CanvasLint DevTools panel replaying frame 10: the command log on the left, the replayed canvas in the middle, and lint findings on the right, including the error L003 unbalanced-save-restore.',
+      caption: 'Replaying a frame, with its lint findings.',
+    },
+    shots: [
+      {
+        src: clFindings,
+        alt: 'The CanvasLint DevTools panel replaying frame 10: the command log on the left, the replayed canvas in the middle, and lint findings on the right, including the error L003 unbalanced-save-restore.',
+        caption: 'Scrubbed back to frame 10: the command log, the canvas as it was, and an unbalanced save() flagged as an error.',
+      },
+      {
+        src: clLive,
+        alt: 'CanvasLint following a page live at frame 24, with 19 recorded commands and the replayed canvas showing a blue rectangle labelled “frame 23” and a pink circle.',
+        caption: 'Following the page live: every Canvas 2D call of the current frame, replayed beside it.',
+      },
+    ],
   },
 ];
 

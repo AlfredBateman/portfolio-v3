@@ -22,12 +22,12 @@ const T = {
 };
 ---
 <Base>
-  <Art credit bubble="hello, world" label="An ASCII drawing of the green Android robot on a dark background, waving." />
+  <Art mode="sky" label="An ASCII sun over a mountain ridge, with a face that follows the pointer: under a starry night sky in the dark theme, a blue day sky with drifting clouds in the light theme." />
 
   <section class="who" data-identity aria-labelledby="name">
     <Image class="who__avatar" src={avatar} alt={site.avatarAlt} width={184} height={184} loading="eager" />
     <h1 class="who__name" id="name">{site.name}</h1>
-    <p class="who__role">{site.role}</p>
+    <p class="who__role" set:html={site.role.replace(/(\S+-\S+)/g, '<span class="nowrap">$1</span>')} />
     <p class="who__status"><span class="dot" aria-hidden="true"></span>Open to internships</p>
     <div class="who__links">
       <a class="icon-btn" href={github.href} rel="noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a>

@@ -10,14 +10,9 @@ const kind = p.live ? 'live' : /development/i.test(p.status) ? 'dev' : 'released
 const shown = p.stack.slice(0, 4);
 const more = p.stack.length - shown.length;
 ---
-<div class="term" aria-hidden="true">
-  <div class="term__bar"><i></i><i></i><i></i><span>{p.slug} — how it works</span></div>
-  <ol class="term__steps">
-    {p.pipeline.map((s, i) => (
-      <li class="term__step" style={`--i:${i};--n:${p.pipeline.length}`}><div><b>{s.label}</b><span>{s.note}</span></div></li>
-    ))}
-  </ol>
-</div>
+<a class="card__cover" href={href(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true">
+  <Image src={p.cover.src} alt="" widths={[600, 1200]} sizes="(max-width: 700px) 92vw, 540px" loading="lazy" />
+</a>
 <div class="card__body">
   <div class="card__head">
     <h3 class="card__title">

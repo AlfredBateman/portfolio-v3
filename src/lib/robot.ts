@@ -21,14 +21,15 @@ export type Scene = {
   bubble?: string; // speech bubble text, '' for none
 };
 
-export type Frame = { fg: string; bg: string };
+export type Frame = { fg: string; bg: string; mid?: string }; // mid: a third layer with its own colour (scenery)
 
-// Ramps, sparse to dense.
-const FG = ' .:-=+*#%@';
+// Ramps, sparse to dense. ASCII only: anything else falls back to another font with another width, and the row
+// it sits in comes out shorter than the rest.
+export const FG = ' .:-=+*#%@';
 const BG = ' ..:';
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // --- SDF primitives -----------------------------------------------------------------------------------------------------
 const circle = (px: number, py: number, cx: number, cy: number, r: number) => Math.hypot(px - cx, py - cy) - r;
@@ -121,7 +122,7 @@ function robotSDF(px: number, py: number, k: Rig) {
 }
 
 // --- text stamping ------------------------------------------------------------------------------------------------------
-function stamp(grid: string[][], row: number, col: number, text: string) {
+export function stamp(grid: string[][], row: number, col: number, text: string) {
   if (row < 0 || row >= grid.length) return;
   for (let i = 0; i < text.length; i++) {
     const c = col + i;
@@ -129,18 +130,19 @@ function stamp(grid: string[][], row: number, col: number, text: string) {
   }
 }
 
-function bubble(fg: string[][], bg: string[][], row: number, rightCol: number, text: string) {
+export function bubble(fg: string[][], bg: string[][], row: number, rightCol: number, text: string, extra: string[][][] = []) {
   const w = text.length + 2;
   const col = rightCol - w - 1;
   const lines: [number, number, string][] = [
     [row, col, ' ' + '_'.repeat(w) + ' '],
     [row + 1, col, '( ' + text + ' )'],
-    [row + 2, col, ' ' + '‾'.repeat(w - 3) + '\\  '],
+    [row + 2, col, ' ' + '-'.repeat(w - 3) + '\\  '],
     [row + 3, col + w - 1, ' \\'],
   ];
   for (const [r, c, line] of lines) {
     stamp(fg, r, c, line);
     stamp(bg, r, c, ' '.repeat(line.length));
+    for (const g of extra) stamp(g, r, c, ' '.repeat(line.length));
   }
 }
 
@@ -221,7 +223,7 @@ export function frame(s: Scene): Frame {
         bch = BG[clamp(Math.round(lvl), 0, BG.length - 1)];
         // a handful of slow twinkling stars in the upper half
         const star = hash(c, r);
-        if (py < H * 0.45 && star > 0.987) bch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '·';
+        if (py < H * 0.45 && star > 0.987) bch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '.';
       }
       bgRow.push(bch);
     }
@@ -241,14 +243,14 @@ export function frame(s: Scene): Frame {
   return { fg: fg.map((r) => r.join('')).join('\n'), bg: bg.map((r) => r.join('')).join('\n') };
 }
 
-const BAYER = [
+export const BAYER = [
   [0, 8, 2, 10],
   [12, 4, 14, 6],
   [3, 11, 1, 9],
   [15, 7, 13, 5],
 ].map((row) => row.map((v) => (v + 0.5) / 16));
 
-function hash(x: number, y: number) {
+export function hash(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
 }
@@ -268,6 +270,7 @@ export type OceanScene = {
   drops?: Drop[];
   robotX?: number; // 0..1 across the width
   robot?: boolean; // false: just the sea
+  day?: boolean; // day: clouds and gulls; night: stars
 };
 
 const FALL = 0.45; // seconds a drop takes to fall
@@ -310,15 +313,29 @@ export function ocean(s: OceanScene): Frame {
 
   const fg: string[][] = [];
   const bg: string[][] = [];
+  const mid: string[][] = []; // sky: stars at night, clouds and gulls by day
+  const day = !!s.day;
   const surf: number[] = [];
+  const gullX = ((t * 6) % (W + 40)) - 20, gullY = level * 0.42 + Math.sin(t * 0.7) * 1.5;
+  const cloud = (px: number, py: number) => {
+    let v = 0;
+    for (const [x0, y0, sc, sp] of [[20, 0.22, 1, 0.9], [95, 0.12, 0.8, 0.6], [150, 0.3, 0.9, 1.1]]) {
+      const x = ((x0 + t * sp) % (W + 50)) - 25;
+      const dx = (px - x) / (13 * sc), dy = (py - level * y0) / (3 * sc);
+      v = Math.max(v, Math.exp(-(dx * dx + dy * dy) * 2));
+    }
+    return v;
+  };
   for (let c = 0; c < cols; c++) surf.push(surface(c + 0.5));
 
   for (let r = 0; r < rows; r++) {
     const fgRow: string[] = [];
     const bgRow: string[] = [];
+    const midRow: string[] = [];
     for (let c = 0; c < cols; c++) {
       const px = c + 0.5, py = (r + 0.5) * ASPECT;
       const y0 = surf[c];
+      let mch = ' ';
       const depth = py - y0;
       let ch = ' ';
       let bch = ' ';
@@ -337,8 +354,13 @@ export function ocean(s: OceanScene): Frame {
           ch = FG[Math.max(1, Math.round(b * (FG.length - 1)))];
         } else if (s.robot === false || robotSDF(px, py, noEyes) >= 0) {
           const star = hash(c, r);
-          if (py < level * 0.7 && star > 0.985) bch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '·';
-          else if (depth > -1.2) bch = '.'; // spray just above the crest
+          if (depth > -1.2) bch = '.'; // spray just above the crest
+          else if (!day && py < level * 0.7 && star > 0.985) mch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '.';
+          else if (day) {
+            const cl = cloud(px, py);
+            if (cl > 0.2) mch = ' .:oO'[clamp(Math.round(cl * 4 + BAYER[r % 4][c % 4] - 0.5), 1, 4)];
+            if (Math.abs(py - gullY) < 1 && (Math.abs(px - gullX) < 0.6 || Math.abs(px - gullX - 4) < 0.6)) mch = Math.sin(t * 7) > 0 ? 'v' : '-';
+          }
         }
       } else if (depth < 1.6) {
         // The crest line, drawn by slope.
@@ -348,7 +370,7 @@ export function ocean(s: OceanScene): Frame {
         // Under the surface: drifting ripples that thin out with depth.
         const ripple = 0.5 + 0.5 * Math.sin(px * 0.32 + py * 0.9 - t * 2.2 + Math.sin(px * 0.05 + t * 0.4) * 2);
         const v = clamp(Math.exp(-depth / 14) * (0.45 + 0.55 * ripple)) + BAYER[r % 4][c % 4] * 0.3 - 0.1;
-        bch = ' .-~≈'[clamp(Math.round(v * 4), 0, 4)];
+        bch = ' .-~='[clamp(Math.round(v * 4), 0, 4)];
       }
 
       // A falling drop.
@@ -360,9 +382,11 @@ export function ocean(s: OceanScene): Frame {
       }
       fgRow.push(ch);
       bgRow.push(ch !== ' ' ? ' ' : bch);
+      midRow.push(ch !== ' ' || bch !== ' ' ? ' ' : mch);
     }
     fg.push(fgRow);
     bg.push(bgRow);
+    mid.push(midRow);
   }
-  return { fg: fg.map((r) => r.join('')).join('\n'), bg: bg.map((r) => r.join('')).join('\n') };
+  return { fg: fg.map((r) => r.join('')).join('\n'), bg: bg.map((r) => r.join('')).join('\n'), mid: mid.map((r) => r.join('')).join('\n') };
 }

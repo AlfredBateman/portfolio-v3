@@ -81,6 +81,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 a { touch-action: manipulation; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { text-wrap: balance; }
+p, dd, figcaption { text-wrap: pretty; }
+.nowrap { white-space: nowrap; }
 
 ::selection { background: var(--accent); color: var(--on-accent); }
 
@@ -235,12 +238,14 @@ html:not(.js) .bar__clock { visibility: hidden; }
   --rows: 40;
   --view: var(--cols); /* columns that fit across the box; fewer on phones, which zooms in */
   --shift: 0; /* columns cut off on the left when zoomed in */
+  --sun-x: calc((0.68 * var(--cols) - var(--shift)) / var(--view) * 100%); /* SUN.x in sky.ts, after the zoom */
   position: relative;
   container-type: inline-size;
   overflow: hidden;
   background: linear-gradient(180deg, #030303 0%, #0d0e0e 45%, #222423 100%);
-  color-scheme: dark;
+  transition: background-color var(--slow);
 }
+.art__scene { position: relative; }
 .art__layer {
   width: calc(var(--cols) * 0.6em);
   height: calc(var(--rows) * 1.2em);
@@ -250,20 +255,70 @@ html:not(.js) .bar__clock { visibility: hidden; }
   white-space: pre;
   overflow: hidden;
   user-select: none;
+  /* Keep fractional glyph widths: at these sizes Chrome on Linux otherwise rounds each 4.24 px character to 4 px and
+     every row comes out about 6% short of the box. */
+  text-rendering: geometricPrecision;
 }
 .art__layer + .art__layer { position: absolute; top: 0; left: 0; }
+/* One variant per theme: night unless the light theme is on. */
+.art__scene[data-variant='day'] { display: none; }
+[data-theme='light'] .art__scene[data-variant='day'] { display: block; }
+[data-theme='light'] .art__scene[data-variant='night'] { display: none; }
+
 @media (max-width: 560px) {
-  .art[data-art='hero'] { --view: 92; --shift: 60; }
+  .art[data-art='sky'] { --view: 96; --shift: 58; }
   .art[data-art='lost'] { --view: 92; --shift: 34; }
   .art[data-art='ocean'] { --view: 100; --shift: 52; }
 }
-.art__bg { color: #4a4e4c; }
-.art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
-.art[data-art='hero'],
+.art[data-art='sky'],
 .art[data-art='ocean'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [data-motion='off'] .art { cursor: default; }
+
+/* 404: the robot on a dark ground. */
+.art[data-art='lost'] .art__bg { color: #4a4e4c; }
+.art[data-art='lost'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
+
+/* Hero sky. Night: deep blue, a warm glow round the sun, slate hills, a gold sun. Day: blue sky, white clouds, hazy hills,
+   an orange sun. The glow sits behind the sun (SUN in sky.ts: 68% across, 36% down) and breathes. */
+.art[data-art='sky'] {
+  background:
+    radial-gradient(circle at var(--sun-x) 36%, rgb(255 168 60 / 0.22), transparent 26%),
+    linear-gradient(180deg, #02040b 0%, #070d1d 45%, #14182a 70%, #1c1720 100%);
+}
+.art[data-art='sky']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 190 90 / 0.16), transparent 18%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art[data-art='sky']::before { animation: breathe 4s ease-in-out infinite; }
+}
+@keyframes breathe { 50% { opacity: 0.35; transform: scale(1.04); } }
+.art[data-art='sky'] [data-variant='night'] .art__bg { color: #a9b8d6; }
+.art[data-art='sky'] [data-variant='night'] .art__mid { color: #4d5d78; }
+.art[data-art='sky'] [data-variant='night'] .art__fg { color: #ffc266; text-shadow: 0 0 10px rgb(255 170 60 / 0.55); }
+
+[data-theme='light'] .art[data-art='sky'] {
+  background:
+    radial-gradient(circle at var(--sun-x) 36%, rgb(255 236 150 / 0.55), transparent 24%),
+    linear-gradient(180deg, #3d9be0 0%, #73b9ea 45%, #b2dbf4 72%, #e3f2fb 100%);
+}
+[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 255 220 / 0.5), transparent 16%); }
+.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffffff; text-shadow: 0 0 6px rgb(255 255 255 / 0.6); }
+.art[data-art='sky'] [data-variant='day'] .art__mid { color: #3f6b86; }
+.art[data-art='sky'] [data-variant='day'] .art__fg { color: #ff9500; text-shadow: 0 0 10px rgb(255 214 0 / 0.75); }
+
+/* Footer sea. Night: dark water, blue waves, pale stars. Day: a light sky going down into deep blue water. */
 .art[data-art='ocean'] { background: linear-gradient(180deg, #030405 0%, #06121a 55%, #0a2030 100%); }
-.art[data-art='ocean'] .art__bg { color: var(--sea); opacity: 0.85; }
+.art[data-art='ocean'] [data-variant='night'] .art__bg { color: var(--sea); opacity: 0.85; }
+.art[data-art='ocean'] [data-variant='night'] .art__mid { color: #a9b8d6; }
+.art[data-art='ocean'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
+[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #9fd2f2 0%, #c7e6f8 40%, #6fb3e0 62%, #2d7fb6 100%); }
+.art[data-art='ocean'] [data-variant='day'] .art__bg { color: #0c4f7d; }
+.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffffff; }
+.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #138a46; text-shadow: none; }
 
 .foot__quote {
   position: absolute;
@@ -281,25 +336,12 @@ html:not(.js) .bar__clock { visibility: hidden; }
   letter-spacing: 0.01em;
   text-shadow: 0 0 18px rgb(0 0 0 / 0.9), 0 0 4px rgb(0 0 0 / 0.9);
 }
+[data-theme='light'] .foot__quote p { color: #0b2a3d; text-shadow: 0 0 16px rgb(255 255 255 / 0.95), 0 0 4px rgb(255 255 255 / 0.9); }
 .foot__quote p::before,
 .foot__quote p::after { color: var(--sea); }
+[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #0c4f7d; }
 .foot__quote p::before { content: '“'; }
 .foot__quote p::after { content: '”'; }
-
-.art__credit {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 3px 7px;
-  background: rgb(0 0 0 / 0.55);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 4px;
-  color: #b8bcb9;
-  font: 400 11px/1.3 var(--sans);
-  text-decoration: none;
-  backdrop-filter: blur(4px);
-}
-.art__credit:hover { color: #fff; }
 
 /* --- identity -------------------------------------------------------------------------------------------------------- */
 .who {
@@ -498,10 +540,6 @@ html.js .carousel__nav { display: flex; }
 }
 .card { transition: border-color var(--med), box-shadow var(--med), transform var(--med) var(--out), opacity var(--med); }
 .card:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); box-shadow: 0 18px 40px -24px rgb(61 220 132 / 0.5); }
-.card:hover .term__bar i:nth-child(1) { background: #ff5f57; }
-.card:hover .term__bar i:nth-child(2) { background: #febc2e; }
-.card:hover .term__bar i:nth-child(3) { background: #28c840; }
-.term__bar i { transition: background var(--med); }
 @media (min-width: 561px) {
   html.js .card:not([data-active]) { opacity: 0.55; }
   html.js .card:not([data-active]):hover { opacity: 0.85; }
@@ -516,6 +554,32 @@ html.js .carousel__nav { display: flex; }
   transition: transform var(--med) var(--spring);
 }
 .card:hover .card__logo { transform: rotate(-6deg) scale(1.08); }
+.card__cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  transition: transform var(--slow) var(--out), filter var(--med);
+}
+/* A soft fade into the card, so a bright screenshot doesn't end in a hard edge on the dark theme. */
+.card__cover::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 28%;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--panel) 70%, transparent));
+  pointer-events: none;
+}
+.card:hover .card__cover img { transform: scale(1.035); }
+html.js .card:not([data-active]) .card__cover img { filter: saturate(0.6); }
 .card__body { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; flex: 1; }
 .card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card__title { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
@@ -542,7 +606,7 @@ html.js .carousel__nav { display: flex; }
   padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font: 500 11.5px/1.3 var(--mono);
+  font: 500 12px/1.3 var(--mono);
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
@@ -561,66 +625,6 @@ html.js .carousel__nav { display: flex; }
   font: 400 12px/1.6 var(--mono);
 }
 .tag--more { background: none; padding-inline: 2px; }
-
-/* the "how it works" terminal on each card */
-.term {
-  border-bottom: 1px solid var(--line);
-  background: #0a0b0b;
-  color: #c9cdca;
-  font: 400 12.5px/1.55 var(--mono);
-  color-scheme: dark;
-}
-.term__bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 12px;
-  border-bottom: 1px solid #1f2221;
-  color: #8f9590;
-  font-size: 11.5px;
-}
-.term__bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c302e; }
-.term__bar span { margin-left: 6px; }
-.term__steps { padding: 12px 14px 14px; counter-reset: step; }
-.term__step {
-  --n: 5;
-  display: grid;
-  grid-template-columns: 2.2ch 1fr;
-  gap: 8px;
-  padding: 1px 0;
-  color: #8f9590;
-}
-.term__step::before {
-  counter-increment: step;
-  content: counter(step, decimal-leading-zero);
-  color: #7d837f;
-}
-.term__step b { font-weight: 400; color: #e3e6e3; }
-.term__step span { display: block; color: #8f9590; font-size: 11.5px; line-height: 1.45; }
-@media (max-width: 560px) {
-  .term__step span { display: none; }
-}
-@property --on {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-.term__step {
-  background: linear-gradient(90deg, rgb(61 220 132 / calc(var(--on) * 0.09)), transparent 80%);
-}
-.term__step::before { color: color-mix(in oklab, #3ddc84 calc(var(--on) * 100%), #7d837f); }
-.term__step b { color: color-mix(in oklab, #3ddc84 calc(var(--on) * 100%), #e3e6e3); }
-@media (prefers-reduced-motion: no-preference) {
-  .term__step { animation: step calc(var(--n) * 1.6s) calc(var(--i) * 1.6s) infinite; }
-  html.js .card:not([data-active]) .term__step { animation: none; }
-}
-/* The pause button stops every CSS animation on the page. */
-[data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after { animation-play-state: paused !important; }
-[data-motion='off'] .dot::after { animation: none !important; }
-@keyframes step {
-  0%, 18% { --on: 1; }
-  22%, 100% { --on: 0; }
-}
 
 /* --- rows (education, certifications, contact) ---------------------------------------------------------------------- */
 .entry { display: grid; grid-template-columns: 40px 1fr; gap: 14px; }
@@ -679,7 +683,7 @@ html.js .carousel__nav { display: flex; }
 .stack__group {
   padding-top: 7px;
   color: var(--muted);
-  font: 500 11.5px/1.3 var(--mono);
+  font: 500 12px/1.3 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -765,7 +769,7 @@ html:not(.js) .copy { display: none; }
   border-radius: 5px;
   background: var(--accent);
   color: var(--on-accent);
-  font: 500 11.5px/1.6 var(--mono);
+  font: 500 12px/1.6 var(--mono);
   opacity: 0;
   transform: translateY(4px);
   transition: opacity var(--fast), transform var(--med) var(--spring);
@@ -773,7 +777,7 @@ html:not(.js) .copy { display: none; }
 }
 .copy__toast:not(:empty) { opacity: 1; transform: none; }
 .kv--stack > div { grid-template-columns: 1fr; gap: 2px; padding: 8px 0; }
-.kv--stack dt { display: block; color: var(--muted); font: 500 11.5px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.kv--stack dt { display: block; color: var(--muted); font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .kv--stack dd { text-align: left; color: var(--text); }
 
 /* --- footer -------------------------------------------------------------------------------------------------------- */
@@ -835,7 +839,7 @@ html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden;
   padding: 11px 0;
 }
 .meta > div + div { border-top: 1px dashed var(--line); }
-.meta dt { color: var(--muted); font: 500 11.5px/1.9 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.meta dt { color: var(--muted); font: 500 12px/1.9 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .meta dd { line-height: 1.6; }
 @media (max-width: 480px) {
   .meta > div { grid-template-columns: 1fr; gap: 4px; }
@@ -924,7 +928,7 @@ html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden;
 .pager a[rel='prev']:hover span .i { transform: translateX(-3px); }
 .pager a[rel='next']:hover span .i { transform: translateX(3px); }
 .pager b { transition: color var(--fast); }
-.pager span { color: var(--muted); font: 500 11.5px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.pager span { color: var(--muted); font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .pager b { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
 .pager a:hover b { color: var(--accent); }
 
@@ -965,5 +969,20 @@ html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden;
 }
 
 /* Standalone small links get a taller hit area without moving anything (WCAG 2.5.8: 24 px; inline links are exempt). */
-.crumbs a, .foot__top, .kv a, .art__credit { padding-block: 6px; margin-block: -6px; }
-.art__credit { padding-block: 4px; margin-block: 0; }
+.crumbs a, .foot__top, .kv a, .foot__credit a { padding-block: 6px; margin-block: -6px; }
+
+/* The pause button stops every CSS animation on the page. */
+[data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after { animation-play-state: paused !important; }
+[data-motion='off'] .dot::after { animation: none !important; }
+
+/* Touch screens: a tap fires :hover and it sticks until the next tap elsewhere, so the lifts, tilts and zooms that are
+   only hover candy are switched off there. Press feedback (:active) stays. */
+@media (hover: none) {
+  .btn:hover, .icon-btn:hover, .chip:hover, .tech:hover, .stat:hover,
+  .who__avatar:hover, .card:hover .card__logo, .card:hover .card__cover img,
+  .entry:hover .mark--logo, .list > li:hover .list__icon, .shot a:hover img,
+  .carousel__btn:hover:not(:disabled) { transform: none; }
+  .card:hover { box-shadow: none; border-color: var(--line); }
+  .btn--dl:hover .i { animation: none; }
+  [data-theme-toggle]:hover .i { transform: none; }
+}
