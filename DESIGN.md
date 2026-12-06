@@ -27,6 +27,10 @@
 
 ## Decisions
 
+- **The avatar is an ASCII portrait made from a photo.** `scripts/face.mjs` turns the photo into a 48 × 29 brightness
+  grid; `src/lib/face.ts` inks it on a paper tile (set solid, so the 4 px characters read as a picture even at 1×). It
+  types itself in once, blinks every few seconds, and lightens as the pointer approaches; hovering shows the photo.
+  Like the scenes, it looks the same in both themes, and the pause button and reduced motion leave the still portrait.
 - **The robot is maths, not an image.** Signed distance functions in `src/lib/robot.ts` describe it; the same function
   renders the static frame at build time and every animation frame in the browser. Shading uses the SDF gradient for a lit
   rim, so it reads as a solid object in plain characters.

@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import avatar from '../assets/avatar.jpg';
+import { face } from '../lib/face';
 import { about, href, projects, site } from '../data/site';
 
 const linkedin = site.socials.find((s) => s.label === 'LinkedIn')!;
@@ -23,7 +24,11 @@ const foldYears = ys.length > 1 ? `${ys[0]}–${ys.at(-1)!.slice(2)}` : (ys[0] ?
   <Art mode="sky" label="An ASCII evening scene: a big low sun with a face that follows the pointer, half set behind purple mountain ridges, under a violet-to-gold sky with drifting clouds and birds." />
 
   <section class="who" data-identity aria-labelledby="name">
-    <Image class="who__avatar" src={avatar} alt={site.avatarAlt} width={184} height={184} loading="eager" />
+    <div class="face" data-face>
+      <!-- The ASCII portrait (src/lib/face.ts), still in the HTML, animated by src/scripts/art.ts; the photo shows on hover. -->
+      <pre class="face__ascii" aria-hidden="true">{face()}</pre>
+      <Image class="face__photo" src={avatar} alt={site.avatarAlt} width={240} height={240} loading="eager" />
+    </div>
     <h1 class="who__name" id="name">{site.name}</h1>
     <p class="who__role" set:html={site.role.replace(/(\S+-\S+)/g, '<span class="nowrap">$1</span>')} />
     <p class="who__standing">{site.standing}</p>

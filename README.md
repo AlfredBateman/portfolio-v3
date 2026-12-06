@@ -46,8 +46,14 @@ Everything visible lives in **`src/data/site.ts`**: name, location, links, email
 steps, problem, idea, numbers, outcome, repo and live links), education, the grouped stack and certifications. The résumé
 served for download is `public/ishan-sharma-resume.pdf`; replace that file to update it.
 
-The avatar is a photo of Ishan, `src/assets/avatar.jpg` (480 × 480, head and shoulders); Astro resizes it for the page
-and the top bar. Replace that file to change it.
+The avatar is an ASCII portrait of Ishan, drawn from the photo `src/assets/avatar.jpg` (480 × 480, head and
+shoulders): it types itself in, blinks now and then, and lightens as the pointer comes near; hovering (or tapping) shows
+the photo, which is also the top bar's small avatar. After replacing the photo, regenerate the portrait (and check the
+eye positions at the top of the script):
+
+```bash
+node scripts/face.mjs   # writes src/lib/face-data.ts
+```
 
 ## Deploy (GitHub Pages)
 
@@ -97,6 +103,7 @@ src/components/           top bar, footer, ASCII art, project card, icons
 src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the build and the browser)
 src/lib/robot.ts          ... and the sea in the footer
 src/lib/sky.ts            the hero: evening sun, sky and hills
+src/lib/face.ts           the avatar: the ASCII portrait (its brightness grid is src/lib/face-data.ts, from scripts/face.mjs)
 src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
 src/scripts/site.ts       theme switch, pause button, clock, top bar, copy email, reveals, counters, screenshot viewer
 scripts/og.mjs            renders public/og.png, the link preview

@@ -66,6 +66,9 @@ const jsonLd = {
         var theme = saved || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         root.dataset.theme = theme;
         try { if (localStorage.getItem('motion') === 'off') root.dataset.motion = 'off'; } catch (e) {}
+        // The ASCII portrait types itself in: hide its still frame before first paint, so it never shows, vanishes and
+        // comes back. art.ts takes over; if it never runs, global.css shows the portrait after two seconds anyway.
+        if (root.dataset.motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('face-intro');
         if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f6f6f2');
       })();
     </script>

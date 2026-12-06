@@ -3,8 +3,10 @@
 //   sky:   the evening sun watches the pointer, blinks, says a line now and then; a click sets off a flare and a remark.
 //   ocean: waves, the robot's head bobbing in them; a click drops a drop that ripples out.
 //   lost:  the 404 robot, head tilted, looking around.
+// And the avatar, an ASCII portrait of Ishan: it types itself in, blinks now and then, and the pointer is a light on it.
 import { frame, ocean, type Drop } from '../lib/robot';
 import { sky, SUN, type Flare } from '../lib/sky';
+import { face, COLS as FACE_COLS, ROWS as FACE_ROWS } from '../lib/face';
 
 const LINES = ['good evening', 'golden hour', 'wrap it up?', 'one last deploy?'];
 const POKES = ['hey!', 'that tickles', 'i was setting', 'five more minutes'];
@@ -123,3 +125,42 @@ function animate(el: HTMLElement) {
 }
 
 document.querySelectorAll<HTMLElement>('[data-art]').forEach(animate);
+
+// The ASCII portrait. It types itself in once (1.2 s), then blinks every few seconds, and lifts the ink around the pointer
+// when the pointer is near. Paused or reduced, it is the still portrait from the build.
+for (const el of document.querySelectorAll<HTMLElement>('[data-face]')) {
+  const pre = el.querySelector('pre')!;
+  const still = pre.textContent ?? '';
+  const start = performance.now();
+  const TYPE = 1.2;
+  let visible = false, raf = 0, last = 0;
+  let nextBlink = TYPE + 1.5 + Math.random() * 2, blinkAt = -1;
+
+  const draw = (t: number) => {
+    if (t > nextBlink) { blinkAt = t; nextBlink = t + 3 + Math.random() * 4; }
+    const r = pre.getBoundingClientRect();
+    let light: { x: number; y: number } | null = null;
+    if (pointer.seen) {
+      const x = ((pointer.x - r.left) / r.width) * FACE_COLS, y = ((pointer.y - r.top) / r.height) * FACE_ROWS;
+      if (x > -FACE_COLS * 0.4 && x < FACE_COLS * 1.4 && y > -FACE_ROWS * 0.4 && y < FACE_ROWS * 1.4) light = { x, y };
+    }
+    pre.textContent = face({ t, reveal: Math.min(1.01, t / TYPE), blink: t - blinkAt < 0.16 ? 1 : 0, light });
+  };
+  const tick = (now: number) => {
+    raf = requestAnimationFrame(tick);
+    if (now - last < 1000 / FPS) return;
+    last = now;
+    draw((now - start) / 1000);
+  };
+  const run = () => {
+    cancelAnimationFrame(raf);
+    if (paused()) { pre.textContent = still; el.setAttribute('data-live', ''); return; }
+    if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+  };
+  if (!paused()) draw(0); // blank paper: the type-in starts from nothing
+  el.setAttribute('data-live', '');
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(el);
+  document.addEventListener('visibilitychange', run);
+  document.addEventListener('motionchange', run);
+  reduced.addEventListener('change', run);
+}
