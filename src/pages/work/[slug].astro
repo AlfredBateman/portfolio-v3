@@ -47,8 +47,14 @@ const num = () => String(++n).padStart(2, '0');
     <h1 class="case-head__title"><span style={`view-transition-name:title-${p.slug}`}>{p.title}</span></h1>
     <p class="case-head__summary">{p.summary}</p>
     <div class="case-head__links">
-      <a class="btn btn--accent" href={p.repo} rel="noopener" target="_blank"><Icon name="github" />Source on GitHub</a>
-      {p.live && <a class="btn" href={p.live} rel="noopener" target="_blank"><Icon name="out" />{bare(p.live)}</a>}
+      {p.live ? (
+        <>
+          <a class="btn btn--accent" href={p.live} rel="noopener" target="_blank"><Icon name="out" />{bare(p.live)}</a>
+          <a class="btn" href={p.repo} rel="noopener" target="_blank"><Icon name="github" />Source on GitHub</a>
+        </>
+      ) : (
+        <a class="btn btn--accent" href={p.repo} rel="noopener" target="_blank"><Icon name="github" />Source on GitHub</a>
+      )}
     </div>
   </header>
 
@@ -107,8 +113,9 @@ const num = () => String(++n).padStart(2, '0');
     <p class="prose">{p.outcome}</p>
     {p.shots?.map((s) => (
       <figure class="shot">
-        <a href={s.src.src}>
-          <Image src={s.src} alt={s.alt} widths={[640, 1280]} sizes="(max-width: 700px) 100vw, 616px" />
+        <a href={s.src.src} data-zoom data-w={s.src.width} data-h={s.src.height}>
+          <Image src={s.src} alt={s.alt} widths={[640, 1280].filter((n) => n < s.src.width).concat(s.src.width)} sizes="(max-width: 700px) 100vw, 616px" />
+          <span class="shot__hint" aria-hidden="true"><Icon name="zoom" />Enlarge</span>
         </a>
         <figcaption>{s.caption}</figcaption>
       </figure>
@@ -119,4 +126,13 @@ const num = () => String(++n).padStart(2, '0');
     <a href={href(`work/${prev.slug}/`)} rel="prev"><span><Icon name="left" />Previous</span><b>{prev.title}</b></a>
     <a href={href(`work/${next.slug}/`)} rel="next"><span>Next<Icon name="right" /></span><b>{next.title}</b></a>
   </nav>
+
+  <dialog class="lightbox" data-lightbox aria-label="Screenshot">
+    <form method="dialog" class="lightbox__bar">
+      <a href="" data-lightbox-full rel="noopener" target="_blank">Open full size <Icon name="out" /></a>
+      <button class="icon-btn" type="submit" aria-label="Close" autofocus><Icon name="close" /></button>
+    </form>
+    <div class="lightbox__frame" data-lightbox-frame></div>
+    <p class="lightbox__caption" data-lightbox-caption></p>
+  </dialog>
 </Base>

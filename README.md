@@ -23,9 +23,7 @@ contact; each project has its own case-study page. A light theme is one click aw
 - Brand logos from [simple-icons](https://simpleicons.org), inlined at build time
 - No animation library: the ASCII robot is signed distance functions in `src/lib/robot.ts`, rendered once at build time
   (so it shows with JavaScript off) and animated in the page by `src/scripts/art.ts`
-- No trackers, no cookies. One anonymous visit counter: once per browser session, the live site asks
-  [Abacus](https://abacus.jasoncameron.dev) (a free counting API) to add one, and the footer says "You’re the Nth
-  visitor!". Nothing is counted from localhost; add `?count-visit` to a local URL to see the line.
+- No trackers, no cookies, no requests to anyone else's server
 
 ## Run it
 
@@ -36,6 +34,7 @@ npm run build      # static site in dist/
 npm run preview
 npm run check      # type-check
 npm test           # site checks (run build first)
+node scripts/og.mjs   # re-render public/og.png (the link preview) after changing the name or role
 ```
 
 `npm test` drives Chromium over every page at phone and desktop widths (HTTP 200, no console errors, no horizontal
@@ -73,7 +72,10 @@ Using a custom domain later? In `astro.config.mjs`, set `site` to the domain and
 ## Screenshots
 
 Every project card and project page uses screenshots from that project's own repository (`docs/screenshots/`), copied
-into `src/assets/<project>/` and listed in `src/data/site.ts` (`cover` for the card, `shots` for the page).
+into `src/assets/<project>/` and listed in `src/data/site.ts` (`cover` for the card, `shots` for the page). A card's
+cover is cropped to the part that proves something: `view: [left, top, width]` in the image's own pixels, in the card's
+16:10 frame. The card also shows the project's first `details` figure. On a project page, screenshots open full size
+in a viewer.
 
 ## Logos
 
@@ -100,7 +102,8 @@ src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the
 src/lib/robot.ts          ... and the sea in the footer
 src/lib/sky.ts            the hero: evening sun, sky and hills
 src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
-src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters
+src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters, screenshot viewer
+scripts/og.mjs            renders public/og.png, the link preview
 src/styles/global.css     every style
 DESIGN.md                 the design system and the decisions behind it
 ```

@@ -11,15 +11,6 @@ import { about, href, projects, site, testsLabel } from '../data/site';
 const linkedin = site.socials.find((s) => s.label === 'LinkedIn')!;
 const github = site.socials.find((s) => s.label === 'GitHub')!;
 const live = projects.filter((p) => p.live).length;
-const tech = (name: string, icon: string) => ({ name, icon });
-const T = {
-  python: tech('Python', 'python'),
-  fastapi: tech('FastAPI', 'fastapi'),
-  ts: tech('TypeScript', 'typescript'),
-  pg: tech('PostgreSQL', 'postgresql'),
-  mongo: tech('MongoDB', 'mongodb'),
-  gha: tech('GitHub Actions', 'githubactions'),
-};
 ---
 <Base>
   <Art mode="sky" label="An ASCII evening scene: a big low sun with a face that follows the pointer, half set behind purple mountain ridges, under a violet-to-gold sky with drifting clouds and birds." />
@@ -28,7 +19,8 @@ const T = {
     <Image class="who__avatar" src={avatar} alt={site.avatarAlt} width={184} height={184} loading="eager" />
     <h1 class="who__name" id="name">{site.name}</h1>
     <p class="who__role" set:html={site.role.replace(/(\S+-\S+)/g, '<span class="nowrap">$1</span>')} />
-    <p class="who__status"><span class="dot" aria-hidden="true"></span>Open to internships</p>
+    <p class="who__standing">{site.standing}</p>
+    <p class="who__status"><span class="dot" aria-hidden="true"></span>{site.availability}</p>
     <div class="who__links">
       <a class="icon-btn" href={github.href} rel="noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a>
       <a class="icon-btn" href={linkedin.href} rel="noopener" target="_blank" aria-label="LinkedIn"><Icon name="linkedin" /></a>
@@ -41,15 +33,9 @@ const T = {
     <h2 class="label" id="about-title"><span class="label__num">01</span>About<span class="label__rule"></span></h2>
     <div class="prose">
       <p>
-        I’m a final-year computer science student at{' '}
-        <span class="tech tech--strong"><BrandIcon name={about.education.school} logo={about.education.logo} size={14} />{about.education.school}</span>, and I build backend and
-        full-stack software: typed APIs in{' '}
-        {[T.python, T.fastapi, T.ts].map((t, i) => (
-          <>{i > 0 && (i === 2 ? ' and ' : ', ')}<span class="tech"><BrandIcon slug={t.icon} name={t.name} />{t.name}</span></>
-        ))}, real databases like{' '}
-        <span class="tech"><BrandIcon slug={T.pg.icon} name={T.pg.name} />{T.pg.name}</span>{' '}and{' '}
-        <span class="tech"><BrandIcon slug={T.mongo.icon} name={T.mongo.name} />{T.mongo.name}</span>, and CI on every push with{' '}
-        <span class="tech"><BrandIcon slug={T.gha.icon} name={T.gha.name} />{T.gha.name}</span>.
+        I’m a final-year computer science student at {about.education.school}, and I build backend and full-stack
+        software: typed APIs in Python, FastAPI and TypeScript, real databases like PostgreSQL and MongoDB, and CI on
+        every push with GitHub Actions.
       </p>
       <p>
         I like tests that catch a regression before anyone else does. On{' '}
@@ -127,30 +113,22 @@ const T = {
     </div>
   </section>
 
-  <div class="split reveal" id="contact">
-    <section aria-labelledby="contact-title">
-      <h2 class="label" id="contact-title"><span class="label__num">06</span>Contact</h2>
-      <dl class="kv">
-        <div>
-          <dt><Icon name="mail" />Email</dt>
-          <dd class="kv__email">
-            <button class="copy" type="button" data-copy={site.email} aria-label="Copy email address">
-              <Icon name="copy" class="i copy__idle" /><Icon name="check" class="i copy__done" />
-            </button>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <span class="copy__toast" role="status" data-copy-status></span>
-          </dd>
-        </div>
-        <div><dt><Icon name="github" />GitHub</dt><dd><a href={github.href} rel="noopener" target="_blank">{github.handle}</a></dd></div>
-        <div><dt><Icon name="linkedin" />LinkedIn</dt><dd><a href={linkedin.href} rel="noopener" target="_blank">{linkedin.handle}</a></dd></div>
-        <div><dt><Icon name="file" />Résumé</dt><dd><a href={href(site.resume)} download>Download PDF</a></dd></div>
-      </dl>
-    </section>
-    <section aria-labelledby="status-title">
-      <h2 class="label" id="status-title"><span class="label__num">07</span>Status</h2>
-      <dl class="kv kv--stack">
-        {about.facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
-      </dl>
-    </section>
-  </div>
+  <section class="section reveal" id="contact" aria-labelledby="contact-title">
+    <h2 class="label" id="contact-title"><span class="label__num">06</span>Contact<span class="label__rule"></span></h2>
+    <dl class="kv">
+      <div>
+        <dt><Icon name="mail" />Email</dt>
+        <dd class="kv__email">
+          <button class="copy" type="button" data-copy={site.email} aria-label="Copy email address">
+            <Icon name="copy" class="i copy__idle" /><Icon name="check" class="i copy__done" />
+          </button>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <span class="copy__toast" role="status" data-copy-status></span>
+        </dd>
+      </div>
+      <div><dt><Icon name="github" />GitHub</dt><dd><a href={github.href} rel="noopener" target="_blank">{github.handle}</a></dd></div>
+      <div><dt><Icon name="linkedin" />LinkedIn</dt><dd><a href={linkedin.href} rel="noopener" target="_blank">{linkedin.handle}</a></dd></div>
+      <div><dt><Icon name="file" />Résumé</dt><dd><a href={href(site.resume)} download>Download PDF</a></dd></div>
+    </dl>
+  </section>
 </Base>

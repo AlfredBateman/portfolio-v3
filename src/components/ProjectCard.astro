@@ -9,9 +9,21 @@ const state = p.status.split(' · ')[0];
 const kind = p.live ? 'live' : /development/i.test(p.status) ? 'dev' : 'released';
 const shown = p.stack.slice(0, 4);
 const more = p.stack.length - shown.length;
+const proof = p.details[0];
+// The cover is cropped to `cover.view` by drawing the image larger than the 16:10 frame and offsetting it.
+const [x, y, w] = p.cover.view;
+const zoom = p.cover.src.width / w;
+const crop = `width:${(zoom * 100).toFixed(3)}%;left:${((-x / w) * 100).toFixed(3)}%;top:${((-y / (w * 0.625)) * 100).toFixed(3)}%`;
 ---
 <a class="card__cover" href={href(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true">
-  <Image src={p.cover.src} alt="" widths={[600, 1200]} sizes="(max-width: 700px) 92vw, 540px" loading="lazy" />
+  <Image
+    src={p.cover.src}
+    alt=""
+    widths={[600, 1200].filter((n) => n < p.cover.src.width).concat(p.cover.src.width)}
+    sizes={`(max-width: 700px) ${Math.round(92 * zoom)}vw, ${Math.round(540 * zoom)}px`}
+    loading="lazy"
+    style={crop}
+  />
 </a>
 <div class="card__body">
   <div class="card__head">
@@ -23,6 +35,7 @@ const more = p.stack.length - shown.length;
   </div>
   <p class="card__kind">{p.kind} · {p.role}</p>
   <p class="card__summary">{p.summary}</p>
+  <p class="card__proof"><span class="card__stat">{proof.stat}</span> <span class="card__statk">{proof.label}</span></p>
   <ul class="tags" aria-label="Stack">
     {shown.map((t) => <li class="tag">{t}</li>)}
     {more > 0 && <li class="tag tag--more">+{more} more</li>}

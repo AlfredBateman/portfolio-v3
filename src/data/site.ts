@@ -3,7 +3,6 @@
 import type { ImageMetadata } from 'astro';
 import apCompare from '../assets/agentprobe/compare.png';
 import apOverview from '../assets/agentprobe/overview.png';
-import apLanding from '../assets/agentprobe/landing.png';
 import spAnswer from '../assets/stockpilot/ai-answer.png';
 import spWhy from '../assets/stockpilot/why-matched.png';
 import ilJourney from '../assets/investorlens/journey-map.png';
@@ -29,6 +28,9 @@ import springboardLogo from '../assets/logos/springboard.png';
 export type Step = { label: string; note: string };
 export type Detail = { stat: string; label: string; text: string };
 export type Shot = { src: ImageMetadata; alt: string; caption: string };
+// A card cover: a screenshot cropped to the part that proves something. `view` is the crop in the source image's pixels,
+// [left, top, width]; the height follows from the card's 16:10 frame.
+export type Cover = Shot & { view: [number, number, number] };
 
 export type Project = {
   slug: string;
@@ -48,11 +50,11 @@ export type Project = {
   pipeline: Step[]; // the "how it works" figure, read left to right
   context: string;
   idea: string;
-  details: Detail[];
+  details: Detail[]; // the first is the headline figure, also shown on the project's card
   outcome: string;
   repo: string;
   live?: string;
-  cover: Shot; // the screenshot on the project's card; every screenshot comes from the project's own repository
+  cover: Cover; // the screenshot on the project's card; every screenshot comes from the project's own repository
   shots?: Shot[]; // screenshots of the shipped product, shown under "Where it ended up"
 };
 
@@ -73,6 +75,8 @@ export const site = {
   timeZone: 'Asia/Kolkata',
   timeZoneLabel: 'IST',
   avatarAlt: 'Ishan’s GitHub avatar',
+  standing: 'Final-year CS at Chitkara University, graduating August 2027',
+  availability: 'Open to internships, remote or on-site in India',
   url: 'https://alfredbateman.github.io/portfolio-v3',
   get description() {
     const n = (k: number) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][k] ?? String(k);
@@ -133,9 +137,10 @@ export const projects: Project[] = [
     repo: 'https://github.com/AlfredBateman/AgentProbe',
     live: 'https://agent-probe-umber.vercel.app',
     cover: {
-      src: apLanding,
-      alt: 'The AgentProbe landing page: “Statistically-corrected, flakiness-aware regression detection for LLM agents.”',
-      caption: 'The landing page.',
+      src: apCompare,
+      view: [24, 285, 980],
+      alt: 'AgentProbe comparing two runs of the smoke suite. The verdict reads Regression: one case, refund-outside-window, went from 10 of 10 passes to 0 of 10, p = 5.4e-6.',
+      caption: 'The verdict: one case dropped from 10/10 to 0/10, and it is the only one flagged.',
     },
     shots: [
       {
@@ -174,14 +179,14 @@ export const projects: Project[] = [
       'Put a deterministic rule parser at the bottom of the query pipeline, so search never depends on a network call. The hosted model only helps when the rules cannot, and its output is validated against a schema before it becomes a filter.',
     details: [
       {
-        stat: '~100',
-        label: 'NIFTY stocks',
-        text: 'Filter, sort, search, watchlist, three-way compare and price-history metrics. A weekday GitHub Actions job refreshes end-of-day data into MongoDB Atlas, with a committed snapshot as the fallback.',
-      },
-      {
         stat: '80 / 81',
         label: 'parser expectations met',
         text: 'An 81-query evaluation harness checks the rule parser against self-authored expectations.',
+      },
+      {
+        stat: '~100',
+        label: 'NIFTY stocks',
+        text: 'Filter, sort, search, watchlist, three-way compare and price-history metrics. A weekday GitHub Actions job refreshes end-of-day data into MongoDB Atlas, with a committed snapshot as the fallback.',
       },
       {
         stat: '483',
@@ -194,9 +199,10 @@ export const projects: Project[] = [
     repo: 'https://github.com/AlfredBateman/StockPilot',
     live: 'https://stockpilot-hw7d.onrender.com',
     cover: {
-      src: spAnswer,
-      alt: 'The StockPilot screener. The question “what is P/E” in the plain-English box gets an answer card explaining the price-to-earnings ratio, above preset searches such as Low Debt, Steady Profit.',
-      caption: 'Asking a question in plain English instead of building a filter.',
+      src: spWhy,
+      view: [104, 150, 830],
+      alt: 'StockPilot results: 19 stocks in a table with ticker, sector, price and market cap. Each row has a “Why?” note, such as “Profit margin 12.8%, above 0%” and “Debt/Equity 0.18×, below 0.5”.',
+      caption: '“Why this matched”: every result says which of your conditions it met, and by how much.',
     },
     shots: [
       {
@@ -255,6 +261,7 @@ export const projects: Project[] = [
     repo: 'https://github.com/AlfredBateman/investorlens',
     cover: {
       src: ilJourney,
+      view: [0, 0, 1440],
       alt: 'An InvestorLens journey map, “First investment journey”: seven stages starting at Discover Platform, three of them (KYC, Fund Account, Place Investment) marked high friction and linked to findings and personas.',
       caption: 'A journey map built from 14 interviews.',
     },
@@ -316,6 +323,7 @@ export const projects: Project[] = [
     repo: 'https://github.com/AlfredBateman/CanvasLint',
     cover: {
       src: clFindings,
+      view: [0, 0, 1280],
       alt: 'The CanvasLint DevTools panel replaying frame 10: the command log on the left, the replayed canvas in the middle, and lint findings on the right, including the error L003 unbalanced-save-restore.',
       caption: 'Replaying a frame, with its lint findings.',
     },
@@ -376,9 +384,10 @@ export const projects: Project[] = [
       'Released as v0.2.0 on GitHub under the MIT licence: dark and light themes, PNG or JPG, line numbers, line highlights, a git “last edited” footer, clipboard copy, and snapcode serve, a web UI on 127.0.0.1. It is not on the npm registry yet, so it installs from source.',
     repo: 'https://github.com/AlfredBateman/SnapCodeCLI',
     cover: {
-      src: scWeb,
-      alt: 'The SnapCode web UI: a code editor with TypeScript and the Dark theme selected on the left, and on the right a Ready badge, a Download PNG button and the live preview of the rendered snapshot.',
-      caption: 'The web UI.',
+      src: scDark,
+      view: [0, 0, 940],
+      alt: 'A TypeScript retry helper rendered by SnapCode in the dark theme: a macOS-style title bar reading sample.ts and syntax-highlighted code on a purple-to-blue gradient.',
+      caption: 'What the CLI writes.',
     },
     shots: [
       {
@@ -461,11 +470,5 @@ export const about = {
     'I’m a final-year computer science student at Chitkara University, and I build backend and full-stack software.',
     'I like typed APIs, real databases, CI on every push, and tests that catch a regression before anyone else does. On AgentProbe I wrote the statistics that decide whether a change is a real regression; on StockPilot I led a team of three.',
     'Next I want to do that work on a team that ships.',
-  ],
-  facts: [
-    { k: 'Graduating', v: 'August 2027' },
-    { k: 'Looking for', v: 'Internships' },
-    { k: 'Open to', v: 'Remote or on-site in India' },
-    { k: 'Based in', v: 'Chandigarh, India' },
   ],
 };

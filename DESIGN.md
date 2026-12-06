@@ -18,11 +18,11 @@
 |---|---|
 | Layout | One column, 680 px, dashed side rules; outside it a 14 px dot grid. Sections are split by dashed rules and numbered `01`, `02`… in green mono. |
 | Colour | Dark by default (`#0b0c0c` column, `#070808` page). One accent: Android green `#3ddc84` (`#087a3d` in the light theme, for contrast). Amber only for "in development". |
-| Type | Geist for text, Geist Mono for labels, numbers, tags and the ASCII art. |
+| Type | Geist for text, Geist Mono for labels, numbers and the ASCII art (never prose: coursework, issuers and the project type line are Geist). One scale, 12 / 14 / 16 / 20 / 25 / 39 px plus the name and page-title clamps; weights 400, 500, 600. Reading text is in the primary colour; only labels and metadata are grey. |
 | Hero | An ASCII evening (`src/lib/sky.ts`), the same in both themes: a violet sky warming through rose to gold, a big pale-gold sun with drowsy eyes half set behind the far of two mountain ridges, peach-lit clouds, birds, purple hill silhouettes. The sun's eyes follow the pointer, it blinks, says a line every so often, and a click sets off a flare ring and a remark. Three `<pre>` layers (clouds, hills, sun) so each gets its own colour; per-row colour on the hills comes from a vertical gradient clipped to the characters. 160 × 40 cells; phones zoom to 96 columns around the sun. |
-| Motion | The sun and the sea animate (see Hero and Footer); the status dot pings. All of it stops under `prefers-reduced-motion` or the pause button, and the still frame is in the HTML. |
+| Motion | The sun and the sea animate (see Hero and Footer); the status dots are still. All of it stops under `prefers-reduced-motion` or the pause button, and the still frame is in the HTML. |
 | Footer | An ASCII night sea, the same in both themes (dark water, blue waves, pale stars), the quote "from each drop, doth the ocean rise" over it, the robot's head bobbing in the swell. A click drops a drop: it falls, lands and ripples out, which is the quote made literal. |
-| Interaction | Shared motion tokens (`--fast` 140 ms for feedback, `--med` 240 ms, `--slow` 520 ms for travel; a springy curve for presses). Buttons lift on hover and press down; arrows nudge the way they point; cards glow green and their screenshots zoom gently; the theme switch grows out of its button as a circle; a project's logo and title travel from its card to its page; numbers count up; sections ease in once. A pause button stops all of it. |
+| Interaction | Shared motion tokens (`--fast` 140 ms for feedback, `--med` 240 ms, `--slow` 520 ms for travel; a springy curve for presses). Buttons lift on hover and press down; arrows nudge the way they point; cards glow green and their screenshots zoom gently (nothing tilts or rotates, and nothing pulses forever); the theme switch grows out of its button as a circle; a project's logo and title travel from its card to its page; numbers count up; sections ease in once. A pause button stops all of it. |
 | Theme | Dark or light, from the OS, then from the toggle (stored in `localStorage`). The ASCII art does not change with the theme: it is a picture. |
 
 ## Decisions
@@ -34,8 +34,10 @@
   hover title, and the README repeats it.
 - **Projects are a carousel on a native scroll-snap track.** It works by swipe, trackpad and keyboard with no script; the
   script only adds the buttons and the counter.
-- **Project cards show the real product.** Every project's repository has screenshots; the card shows one, the project
-  page two or three, and the pipeline lives on the project page.
+- **Project cards show the real product, at its most convincing.** Every project's repository has screenshots; the card
+  shows the one that proves something (AgentProbe's verdict, StockPilot's "why this matched"), cropped in CSS, with the
+  project's headline figure under its summary; the project page shows two or three, opening full size in a `<dialog>`.
+- **Logos are grey until hovered,** so a red university tile never outweighs a project.
 - **ASCII only, and fractional glyph widths.** Any non-ASCII character falls back to another font with another width and
   shortens its row; Chrome on Linux also rounds small glyph advances to whole pixels unless the layer asks for
   `text-rendering: geometricPrecision`.

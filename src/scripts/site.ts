@@ -1,4 +1,5 @@
-// Small things that need a script: the theme toggle, the clock, the top bar swap and the project carousel.
+// Small things that need a script: the theme toggle, the clock, the top bar swap, the project carousel, copying the
+// email, reveals, counters and the screenshot viewer on project pages.
 // Everything still reads without them.
 
 const root = document.documentElement;
@@ -180,30 +181,35 @@ if (!reduceMotion()) {
   document.querySelectorAll('[data-count-up]').forEach((el) => io.observe(el));
 }
 
-// Visitors: one hit per browser session, counted by Abacus (abacus.jasoncameron.dev, a free counting API: no cookies,
-// nothing stored about the visitor). Only the live site counts, so local development and the test run never touch the
-// number; "?count-visit" forces it on for checking the line locally. If the service is down, the line stays hidden.
-const visits = document.querySelector<HTMLElement>('[data-visits]');
-if (visits && (location.hostname === 'alfredbateman.github.io' || location.search.includes('count-visit'))) {
-  const ordinal = (n: number) => {
-    const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-    return `${n.toLocaleString('en-US')}${s}`;
-  };
-  const show = (n: number) => {
-    visits.textContent = `You’re the ${ordinal(n)} visitor!`;
-    visits.hidden = false;
-  };
-  let seen: string | null = null;
-  try { seen = sessionStorage.getItem('visitor'); } catch {}
-  if (seen) show(+seen);
-  else {
-    fetch('https://abacus.jasoncameron.dev/hit/alfredbateman.github.io/portfolio-v3')
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { value: number }) => {
-        if (!Number.isFinite(d.value)) return;
-        try { sessionStorage.setItem('visitor', String(d.value)); } catch {}
-        show(d.value);
-      })
-      .catch(() => {});
+// Screenshots on project pages open in a native <dialog>. The link stays a plain link to the full-size image for new
+// tabs and for no script.
+const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+if (dialog) {
+  const frame = dialog.querySelector<HTMLElement>('[data-lightbox-frame]')!;
+  const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]')!;
+  const full = dialog.querySelector<HTMLAnchorElement>('[data-lightbox-full]')!;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-zoom]')) {
+    a.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const thumb = a.querySelector('img')!;
+      const img = new Image(+(a.dataset.w ?? 0), +(a.dataset.h ?? 0));
+      img.alt = thumb.alt;
+      img.src = thumb.currentSrc || thumb.src; // what is already loaded, then the full size once it arrives
+      const big = new Image();
+      big.onload = () => { img.src = big.src; };
+      big.src = a.href;
+      frame.replaceChildren(img);
+      caption.textContent = a.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+      full.href = a.href;
+      dialog.showModal();
+    });
   }
+  // A click outside the box (on the backdrop) or on the picture closes it; so do the close button and Escape.
+  dialog.addEventListener('click', (e) => {
+    const r = dialog.getBoundingClientRect();
+    const outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    if ((outside && e.detail > 0) || (e.target as HTMLElement).tagName === 'IMG') dialog.close();
+  });
+  dialog.addEventListener('close', () => frame.replaceChildren());
 }

@@ -68,7 +68,7 @@ try {
     // No text waits for a script: every heading, paragraph, list item, fact and link in the page is visible.
     const hidden = await page.evaluate(() =>
       [...document.querySelectorAll('main :is(h1, h2, h3, h4, p, li, dt, dd, a), footer :is(h2, p, li, a)')]
-        .filter((el) => el.textContent.trim() && !el.closest('.sr-only, [hidden]'))
+        .filter((el) => el.textContent.trim() && !el.closest('.sr-only, [hidden], dialog:not([open])')) // a closed dialog opens on click
         .filter((el) => !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
         .map((el) => `${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}"`),
     );
