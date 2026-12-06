@@ -300,41 +300,41 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .art[data-art='sky'] [data-variant='night'] .art__mid { color: #4d5d78; }
 .art[data-art='sky'] [data-variant='night'] .art__fg { color: #ffc266; text-shadow: 0 0 10px rgb(255 170 60 / 0.55); }
 
-/* Day: a clear morning. Deep blue overhead, warming to a sunrise band behind the hills; a gold sun that holds its own
-   against the blue; clouds with a hint of shadow so they read as shapes; hills shaded by distance (hazy blue far away,
-   forest green up close) by clipping a vertical gradient to the characters. */
+/* Light theme: evening. A violet sky warming through rose to gold at the horizon; the sun low and big, a pale gold
+   disc in an orange glow, half behind the far ridge; clouds lit peach from below; hills as purple silhouettes, the far
+   ridge hazy, the near one dark (a vertical gradient clipped to the characters). The glow follows SUN.yEvening. */
 [data-theme='light'] .art[data-art='sky'] {
   background:
-    radial-gradient(circle at var(--sun-x) 36%, rgb(255 214 120 / 0.42), transparent 22%),
-    linear-gradient(180deg, #1f6fb8 0%, #3f8fd2 30%, #7fb8e4 52%, #c9dfee 66%, #f6dcb4 80%, #fbe9d0 100%);
+    radial-gradient(circle at var(--sun-x) 50%, rgb(255 178 90 / 0.55), transparent 26%),
+    linear-gradient(180deg, #2a2a66 0%, #4f3a86 22%, #8e4d8f 40%, #d4667a 54%, #f39257 63%, #ffc56f 71%, #f6a874 80%, #c97476 89%, #8f5577 100%);
 }
-[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 236 180 / 0.35), transparent 15%); }
-.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffffff; text-shadow: 0 1px 0 rgb(31 90 150 / 0.35), 0 0 8px rgb(255 255 255 / 0.5); }
+[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 50%, rgb(255 214 140 / 0.45), transparent 17%); }
+.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffd3c4; text-shadow: 0 1px 0 rgb(90 40 90 / 0.45), 0 0 8px rgb(255 190 170 / 0.35); }
 .art[data-art='sky'] [data-variant='day'] .art__mid {
   color: transparent;
-  background: linear-gradient(180deg, #17406b 0%, #17406b 46%, #6f86a3 56%, #56708c 68%, #3e6b4c 76%, #24513a 86%, #1a3f2c 100%);
+  background: linear-gradient(180deg, #24123c 0%, #24123c 48%, #8a5a86 58%, #6f4473 68%, #42264f 78%, #2a1838 88%, #1c1028 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
-.art[data-art='sky'] [data-variant='day'] .art__fg { color: #ff9d0a; text-shadow: 0 0 1px #a84300, 0 0 8px rgb(255 170 20 / 0.55); }
+.art[data-art='sky'] [data-variant='day'] .art__fg { color: #fff0b8; text-shadow: 0 0 2px #ff8a2a, 0 0 10px rgb(255 140 40 / 0.75); }
 
 /* Footer sea. Night: dark water, blue waves, pale stars. Day: a light sky going down into deep blue water. */
 .art[data-art='ocean'] { background: linear-gradient(180deg, #030405 0%, #06121a 55%, #0a2030 100%); }
 .art[data-art='ocean'] [data-variant='night'] .art__bg { color: var(--sea); opacity: 0.85; }
 .art[data-art='ocean'] [data-variant='night'] .art__mid { color: #a9b8d6; }
 .art[data-art='ocean'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
-/* Day sea: a pale morning sky over turquoise water that deepens to navy. The waves change colour with depth (a
-   gradient clipped to the characters): dark crests at the surface, turning to pale foam in the deep water so they
-   never sink into it. */
-[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #a7d4f1 0%, #d4eaf7 46%, #eaf5fb 55%, #7cc6e4 61%, #2f93c6 78%, #125a92 100%); }
+/* Light theme: evening sea. The same violet-to-gold sky, the sun setting into the water on the left and its reflection
+   shimmering toward you (gold, in the sky layer), the water glowing orange at the horizon and deepening to indigo. The
+   waves change colour with depth: dark crests on the bright water, rose foam in the dark water below. */
+[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #3b2e74 0%, #7a4789 24%, #c85f7d 42%, #f2955a 54%, #ffbf73 59%, #e58a62 63%, #8f4d78 76%, #3a2d62 90%, #241f4a 100%); }
 .art[data-art='ocean'] [data-variant='day'] .art__bg {
   color: transparent;
-  background: linear-gradient(180deg, #0a3557 0%, #0a3557 60%, #0d4a73 66%, #bfe6f7 84%, #e9f7ff 100%);
+  background: linear-gradient(180deg, #4a2347 0%, #4a2347 62%, #5b2a52 66%, #f3b6a6 80%, #ffd6c4 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
-.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffffff; text-shadow: 0 1px 0 rgb(31 90 150 / 0.3); }
-.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #0e8a43; text-shadow: 0 0 1px #ffffff; }
+.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffe1a0; text-shadow: 0 0 6px rgb(255 170 80 / 0.6); }
+.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #3fe08a; text-shadow: 0 0 2px #1d1033; }
 
 .foot__quote {
   position: absolute;
@@ -348,14 +348,13 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .foot__quote p {
   display: inline-block;
   color: #eef3f1;
-  font: italic 400 clamp(22px, 5cqi, 34px) / 1.25 'Instrument Serif', Georgia, serif;
-  letter-spacing: 0.005em;
+  font: 500 clamp(15px, 3.4cqi, 21px) / 1.4 var(--mono);
+  letter-spacing: 0.01em;
   text-shadow: 0 0 18px rgb(0 0 0 / 0.9), 0 0 4px rgb(0 0 0 / 0.9);
 }
-[data-theme='light'] .foot__quote p { color: #0b2a3d; text-shadow: 0 0 16px rgb(255 255 255 / 0.95), 0 0 4px rgb(255 255 255 / 0.9); }
 .foot__quote p::before,
 .foot__quote p::after { color: var(--sea); }
-[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #0c4f7d; }
+[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #ffc56f; }
 .foot__quote p::before { content: '“'; }
 .foot__quote p::after { content: '”'; }
 

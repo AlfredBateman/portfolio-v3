@@ -9,11 +9,11 @@ import { sky, SUN, type Flare } from '../lib/sky';
 
 const LINES = {
   night: ['still up?', 'one more commit?', 'the stars are out', 'go to sleep, ishan'],
-  day: ['good morning', 'stay hydrated', 'ship it', 'nice weather for CI'],
+  day: ['good evening', 'golden hour', 'wrap it up?', 'one last deploy?'],
 };
 const POKES = {
   night: ['five more minutes...', 'too bright?', 'hey, i was asleep', '*yawn*'],
-  day: ['hey!', 'that tickles', 'sunscreen on?', 'shine on'],
+  day: ['hey!', 'that tickles', 'i was setting', 'five more minutes'],
 };
 const LOST = ['where am i?', '404?', 'this is not a page'];
 
@@ -67,7 +67,7 @@ function animate(el: HTMLElement) {
   const anchor = () => {
     const r = layers()[0].getBoundingClientRect(); // the layer can be wider than the box on phones
     const fx = mode === 'sky' ? SUN.x : mode === 'ocean' ? 0.91 : 0.5;
-    const fy = mode === 'sky' ? SUN.y : mode === 'ocean' ? 0.45 : 0.4;
+    const fy = mode === 'sky' ? (isDay() ? SUN.yEvening : SUN.y) : mode === 'ocean' ? 0.45 : 0.4;
     return { x: r.left + r.width * fx, y: r.top + r.height * fy, w: r.width, h: r.height };
   };
 

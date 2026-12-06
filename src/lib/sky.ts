@@ -1,5 +1,6 @@
-// The hero: an ASCII sun over a mountain ridge. Night in the dark theme (stars, the odd shooting star, a sleepy sun), day
-// in the light theme (drifting clouds, birds, a wide-awake sun). Like the robot, the sun watches the pointer and blinks;
+// The hero: an ASCII sun over a mountain ridge. Night in the dark theme (stars, the odd shooting star, a sleepy sun),
+// evening in the light theme (the sun low and sinking behind the far ridge, lit clouds, birds heading home). `day` in the
+// code means the light theme's scene. Like the robot, the sun watches the pointer and blinks;
 // a click sets off a flare that rings outward, and it says something.
 //
 // Three layers, each with its own colour in CSS: `bg` sky (stars or clouds), `mid` the mountains and birds, `fg` the sun.
@@ -21,7 +22,7 @@ export type SkyScene = {
   cols1?: number;
 };
 
-export const SUN = { x: 0.68, y: 0.36 }; // the sun's centre, as fractions of the box
+export const SUN = { x: 0.68, y: 0.36, yEvening: 0.5 }; // the sun's centre, as fractions of the box; lower in the evening
 
 // Mountain ridges: a far one and a near one, with sharp peaks (|sin| folds) over smooth swells.
 function ridge(x: number, H: number, far: boolean) {
@@ -36,8 +37,8 @@ export function sky(s: SkyScene): Frame {
   const { cols, rows, t, day } = s;
   const W = cols, H = rows * ASPECT;
   const c0 = s.cols0 ?? 0, c1 = s.cols1 ?? cols;
-  const cx = W * SUN.x, cy = H * SUN.y;
-  const R = Math.min(H * 0.16, 13);
+  const cx = W * SUN.x, cy = H * (day ? SUN.yEvening : SUN.y);
+  const R = Math.min(H * 0.16, 13) * (day ? 1.12 : 1); // the evening sun looks bigger, low on the horizon
   const look = s.look ?? { x: 0, y: 0 };
   const blink = clamp(s.blink ?? 0);
   const flares = s.flares ?? [];
@@ -92,7 +93,7 @@ export function sky(s: SkyScene): Frame {
         let hole = false;
         for (const side of [-1, 1]) {
           const ox = px - (cx + side * R * 0.34 + ex), oy = py - (cy - R * 0.14 + ey);
-          const open = Math.max(0.12, 1 - blink) * (day ? 1 : 0.55);
+          const open = Math.max(0.12, 1 - blink) * (day ? 0.8 : 0.55); // evening: drowsy, night: half asleep
           const lid = day ? -Infinity : (cy - R * 0.14 + ey) - R * 0.03; // night: nothing above the lid
           if (Math.hypot(ox, oy / open) < R * 0.14 && py > lid) hole = true;
         }
