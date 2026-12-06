@@ -46,12 +46,8 @@ Everything visible lives in **`src/data/site.ts`**: name, location, links, email
 steps, problem, idea, numbers, outcome, repo and live links), education, the grouped stack and certifications. The résumé
 served for download is `public/ishan-sharma-resume.pdf`; replace that file to update it.
 
-The avatar is a copy of the GitHub avatar in `src/assets/avatar.jpg`, so visitors never make a request to GitHub. After
-changing it on GitHub, refresh the copy:
-
-```bash
-curl -sSL -o src/assets/avatar.jpg "https://github.com/AlfredBateman.png?size=320"
-```
+The avatar is a photo of Ishan, `src/assets/avatar.jpg` (480 × 480, head and shoulders); Astro resizes it for the page
+and the top bar. Replace that file to change it.
 
 ## Deploy (GitHub Pages)
 

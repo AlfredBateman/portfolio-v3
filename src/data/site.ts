@@ -74,7 +74,7 @@ export const site = {
   location: 'Chandigarh, India',
   timeZone: 'Asia/Kolkata',
   timeZoneLabel: 'IST',
-  avatarAlt: 'Ishan’s GitHub avatar',
+  avatarAlt: 'Photo of Ishan',
   standing: 'Final-year CS at Chitkara University, graduating August 2027',
   availability: 'Open to internships, remote or on-site in India',
   url: 'https://alfredbateman.github.io/portfolio-v3',
