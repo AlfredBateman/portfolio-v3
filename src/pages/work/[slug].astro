@@ -40,11 +40,9 @@ const num = () => String(++n).padStart(2, '0');
   </nav>
 
   <header class="case-head" data-identity>
-    <div class="case-head__top">
-      <Image class="case-head__logo" src={p.logo} alt="" width={112} height={112} style={`view-transition-name:logo-${p.slug}`} />
-      <p class="case-head__tag">{p.tagline}</p>
-    </div>
+    <Image class="case-head__logo" src={p.logo} alt="" width={112} height={112} style={`view-transition-name:logo-${p.slug}`} />
     <h1 class="case-head__title"><span style={`view-transition-name:title-${p.slug}`}>{p.title}</span></h1>
+    <p class="case-head__tag">{p.tagline}</p>
     <p class="case-head__summary">{p.summary}</p>
     <div class="case-head__links">
       {p.live ? (
@@ -61,8 +59,8 @@ const num = () => String(++n).padStart(2, '0');
   <section class="section" aria-labelledby="facts-title">
     <h2 class="label" id="facts-title"><span class="label__num">{num()}</span>At a glance<span class="label__rule"></span></h2>
     <dl class="meta">
+      <div><dt>My part</dt><dd><strong>{p.role}</strong></dd></div>
       <div><dt>Type</dt><dd>{p.kind}</dd></div>
-      <div><dt>My part</dt><dd>{p.role}</dd></div>
       <div><dt>Status</dt><dd>{p.status}</dd></div>
       {p.tests > 0 && (
         <div>

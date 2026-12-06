@@ -1,5 +1,5 @@
-// Small things that need a script: the theme toggle, the clock, the top bar swap, the project carousel, copying the
-// email, reveals, counters and the screenshot viewer on project pages.
+// Small things that need a script: the theme toggle, the clock, the top bar swap, copying the email, reveals, counters
+// and the screenshot viewer on project pages.
 // Everything still reads without them.
 
 const root = document.documentElement;
@@ -75,53 +75,6 @@ if (who && bar) {
   }, { rootMargin: '-48px 0px 0px 0px' }).observe(who);
 } else if (bar) {
   bar.setAttribute('data-scrolled', '');
-}
-
-// Carousel: previous / next buttons and a counter over a native scroll-snap track.
-for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
-  const track = root.querySelector<HTMLElement>('[data-track]')!;
-  const slides = [...track.children] as HTMLElement[];
-  const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
-  const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
-  const count = root.querySelector<HTMLElement>('[data-count]')!;
-  // Each slide's scroll position, measured from the first slide (the track's padding is the same for all of them).
-  const at = (i: number) => slides[i].offsetLeft - slides[0].offsetLeft;
-  const last = slides.length - 1;
-  let target = -1; // the slide a button click is heading for, until the scroll settles
-  const current = () => {
-    if (target >= 0) return target;
-    if (track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) return last; // the last slide can't reach the start edge
-    let best = 0;
-    slides.forEach((_, i) => { if (Math.abs(at(i) - track.scrollLeft) < Math.abs(at(best) - track.scrollLeft)) best = i; });
-    return best;
-  };
-  const update = () => {
-    const i = current();
-    slides.forEach((s, j) => s.toggleAttribute('data-active', j === i));
-    count.textContent = `${i + 1} / ${slides.length}`;
-    prev.disabled = i === 0;
-    next.disabled = i === last;
-  };
-  const go = (i: number) => {
-    target = Math.max(0, Math.min(last, i));
-    track.scrollTo({ left: at(target), behavior: reduceMotion() ? 'auto' : 'smooth' });
-    update();
-  };
-  let settle = 0;
-  const settled = () => { target = -1; update(); };
-  prev.addEventListener('click', () => go(current() - 1));
-  next.addEventListener('click', () => go(current() + 1));
-  track.addEventListener('scroll', () => {
-    // scrollend isn't everywhere yet: treat 150 ms without a scroll event as the end
-    clearTimeout(settle);
-    settle = window.setTimeout(settled, 150);
-    if (target < 0) requestAnimationFrame(update);
-  }, { passive: true });
-  track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
-  });
-  update();
 }
 
 // Copy the email address, with a tick and a short "Copied" that screen readers hear too.

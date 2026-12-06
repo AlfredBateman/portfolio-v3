@@ -6,11 +6,18 @@ import Icon from '../components/Icon.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import avatar from '../assets/avatar.jpg';
-import { about, href, projects, site, testsLabel } from '../data/site';
+import { about, href, projects, site } from '../data/site';
 
 const linkedin = site.socials.find((s) => s.label === 'LinkedIn')!;
 const github = site.socials.find((s) => s.label === 'GitHub')!;
 const live = projects.filter((p) => p.live).length;
+// Only tests a CI workflow actually runs (the case pages say which); an exact number, not a rounded-down total.
+const ciTests = projects.filter((p) => p.ci).reduce((n, p) => n + p.tests, 0);
+// The many short courses from one platform fold into a <details>, so they don't outweigh the rest.
+const folded = about.certifications.filter((c) => c.issuer === about.foldIssuer);
+const shownCerts = about.certifications.filter((c) => c.issuer !== about.foldIssuer);
+const ys = [...new Set(folded.map((c) => c.year).filter(Boolean))].sort() as string[];
+const foldYears = ys.length > 1 ? `${ys[0]}–${ys.at(-1)!.slice(2)}` : (ys[0] ?? '');
 ---
 <Base>
   <Art mode="sky" label="An ASCII evening scene: a big low sun with a face that follows the pointer, half set behind purple mountain ridges, under a violet-to-gold sky with drifting clouds and birds." />
@@ -22,15 +29,22 @@ const live = projects.filter((p) => p.live).length;
     <p class="who__standing">{site.standing}</p>
     <p class="who__status"><span class="dot" aria-hidden="true"></span>{site.availability}</p>
     <div class="who__links">
+      <a class="btn btn--accent btn--dl" href={href(site.resume)} download><Icon name="download" />Résumé (PDF)</a>
       <a class="icon-btn" href={github.href} rel="noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a>
       <a class="icon-btn" href={linkedin.href} rel="noopener" target="_blank" aria-label="LinkedIn"><Icon name="linkedin" /></a>
       <a class="icon-btn" href={`mailto:${site.email}`} aria-label={`Email ${site.email}`}><Icon name="mail" /></a>
-      <a class="btn btn--accent btn--dl" href={href(site.resume)} download><Icon name="download" />Résumé (PDF)</a>
     </div>
   </section>
 
+  <section class="section section--projects reveal" id="projects" aria-labelledby="projects-title">
+    <h2 class="label" id="projects-title"><span class="label__num">01</span>Projects<span class="label__rule"></span></h2>
+    <ul class="cards">
+      {projects.map((p) => <li class="card" id={p.slug}><ProjectCard project={p} /></li>)}
+    </ul>
+  </section>
+
   <section class="section reveal" id="about" aria-labelledby="about-title">
-    <h2 class="label" id="about-title"><span class="label__num">01</span>About<span class="label__rule"></span></h2>
+    <h2 class="label" id="about-title"><span class="label__num">02</span>About<span class="label__rule"></span></h2>
     <div class="prose">
       <p>
         I’m a final-year computer science student at {about.education.school}, and I build backend and full-stack
@@ -39,9 +53,9 @@ const live = projects.filter((p) => p.live).length;
       </p>
       <p>
         I like tests that catch a regression before anyone else does. On{' '}
-        <a class="link" href={href('work/agentprobe/')}>AgentProbe</a>{' '}
+        <a class="link" href="#agentprobe">AgentProbe</a>{' '}
         I wrote the statistics that decide whether a change is a real regression; on{' '}
-        <a class="link" href={href('work/stockpilot/')}>StockPilot</a>{' '}
+        <a class="link" href="#stockpilot">StockPilot</a>{' '}
         I led a team of three.
       </p>
       <p>Next I want to do that work on a team that ships.</p>
@@ -49,22 +63,8 @@ const live = projects.filter((p) => p.live).length;
     <dl class="facts">
       <div><dt>projects</dt><dd data-count-up>{projects.length}</dd></div>
       <div><dt>live in production</dt><dd data-count-up>{live}</dd></div>
-      <div><dt>automated tests</dt><dd data-count-up>{testsLabel}</dd></div>
+      <div><dt>tests run in CI</dt><dd data-count-up>{ciTests.toLocaleString('en-US')}</dd></div>
     </dl>
-  </section>
-
-  <section class="section reveal" id="projects" aria-labelledby="projects-title" data-carousel>
-    <h2 class="label" id="projects-title">
-      <span class="label__num">02</span>Projects<span class="label__rule"></span>
-      <span class="carousel__nav">
-        <button class="carousel__btn" type="button" data-prev aria-label="Previous project"><Icon name="left" /></button>
-        <span class="carousel__count" data-count aria-live="polite">1 / {projects.length}</span>
-        <button class="carousel__btn" type="button" data-next aria-label="Next project"><Icon name="right" /></button>
-      </span>
-    </h2>
-    <ul class="carousel__track" data-track aria-label="Projects, scroll sideways for more">
-      {projects.map((p, i) => <li class="card" aria-label={`${p.title}, ${i + 1} of ${projects.length}`}><ProjectCard project={p} /></li>)}
-    </ul>
   </section>
 
   <section class="section reveal" id="education" aria-labelledby="education-title">
@@ -77,30 +77,13 @@ const live = projects.filter((p) => p.live).length;
           <span class="entry__when">{about.education.when}</span>
         </div>
         <p class="entry__sub">{about.education.school} · {about.education.place}</p>
-        <div class="entry__body">
-          <ul class="tags" aria-label="Core coursework">
-            {about.education.core.map((c) => <li class="tag">{c}</li>)}
-          </ul>
-        </div>
+        <p class="entry__body">Coursework: {about.education.core.join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase())}.</p>
       </div>
     </div>
   </section>
 
-  <section class="section reveal" id="certifications" aria-labelledby="certs-title">
-    <h2 class="label" id="certs-title"><span class="label__num">04</span>Certifications<span class="label__rule"></span></h2>
-    <ul class="list">
-      {about.certifications.map((c) => (
-        <li>
-          <span class="list__icon"><BrandIcon name={c.issuer} slug={c.icon} logo={c.logo} tile={c.tile} glyph={c.glyph} size={20} /></span>
-          <span class="list__name">{c.name}</span>
-          <span class="list__aside">{c.issuer}{c.year && ` · ${c.year}`}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
   <section class="section reveal" id="stack" aria-labelledby="stack-title">
-    <h2 class="label" id="stack-title"><span class="label__num">05</span>Stack<span class="label__rule"></span></h2>
+    <h2 class="label" id="stack-title"><span class="label__num">04</span>Stack<span class="label__rule"></span></h2>
     <div class="stack">
       {about.stack.map((g) => (
         <div class="stack__row">
@@ -113,16 +96,47 @@ const live = projects.filter((p) => p.live).length;
     </div>
   </section>
 
+  <section class="section reveal" id="certifications" aria-labelledby="certs-title">
+    <h2 class="label" id="certs-title"><span class="label__num">05</span>Certifications<span class="label__rule"></span></h2>
+    <ul class="list">
+      {shownCerts.map((c) => (
+        <li>
+          <span class="list__icon"><BrandIcon name={c.issuer} slug={c.icon} logo={c.logo} tile={c.tile} glyph={c.glyph} size={20} /></span>
+          <span class="list__name">{c.name}</span>
+          <span class="list__aside">{c.issuer}{c.year && ` · ${c.year}`}</span>
+        </li>
+      ))}
+    </ul>
+    {folded.length > 0 && (
+      <details class="fold">
+        <summary>
+          <span class="list__icon"><BrandIcon name={folded[0].issuer} slug={folded[0].icon} logo={folded[0].logo} tile={folded[0].tile} glyph={folded[0].glyph} size={20} /></span>
+          <span class="list__name">{folded.length} courses on {about.foldIssuer}</span>
+          <span class="list__aside">{foldYears}<Icon name="down" class="i fold__chev" /></span>
+        </summary>
+        <ul class="list">
+          {folded.map((c) => (
+            <li>
+              <span class="list__icon"></span>
+              <span class="list__name">{c.name}</span>
+              <span class="list__aside">{c.year}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+  </section>
+
   <section class="section reveal" id="contact" aria-labelledby="contact-title">
     <h2 class="label" id="contact-title"><span class="label__num">06</span>Contact<span class="label__rule"></span></h2>
     <dl class="kv">
       <div>
         <dt><Icon name="mail" />Email</dt>
         <dd class="kv__email">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
           <button class="copy" type="button" data-copy={site.email} aria-label="Copy email address">
             <Icon name="copy" class="i copy__idle" /><Icon name="check" class="i copy__done" />
           </button>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
           <span class="copy__toast" role="status" data-copy-status></span>
         </dd>
       </div>

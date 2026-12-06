@@ -14,7 +14,8 @@ const { robot = true } = Astro.props as { robot?: boolean };
     </blockquote>
   </Art>
   <div class="foot__text">
-    <p>© {new Date().getFullYear()} {site.name}</p>
+    <p>© {new Date().getFullYear()} {site.name} · <a href={`mailto:${site.email}`}>{site.email}</a></p>
     <p><a class="foot__top" href="#main">Back to top <Icon name="up" /></a></p>
+    {robot && <p class="foot__credit">{credit}</p>}
   </div>
 </footer>

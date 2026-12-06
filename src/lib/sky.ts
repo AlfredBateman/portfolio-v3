@@ -59,7 +59,8 @@ export function sky(s: SkyScene): Frame {
   const farY: number[] = [], nearY: number[] = [];
   for (let c = 0; c < cols; c++) { farY.push(ridge(c + 0.5, H, true)); nearY.push(ridge(c + 0.5, H, false)); }
 
-  const clouds = CLOUDS.map((k) => ({ ...k, x: ((k.x + t * k.v) % (W + 60)) - 30, y: H * k.y }));
+  // Clouds wrap round fully off screen: the widest reaches about 15 columns either side of its centre.
+  const clouds = CLOUDS.map((k) => ({ ...k, x: ((k.x + t * k.v) % (W + 90)) - 45, y: H * k.y }));
   const cloudAt = (px: number, py: number) => {
     let v = 0;
     for (const k of clouds) {

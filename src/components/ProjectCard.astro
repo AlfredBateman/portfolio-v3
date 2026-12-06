@@ -7,8 +7,6 @@ interface Props { project: Project }
 const { project: p } = Astro.props;
 const state = p.status.split(' · ')[0];
 const kind = p.live ? 'live' : /development/i.test(p.status) ? 'dev' : 'released';
-const shown = p.stack.slice(0, 4);
-const more = p.stack.length - shown.length;
 const proof = p.details[0];
 // The cover is cropped to `cover.view` by drawing the image larger than the 16:10 frame and offsetting it.
 const [x, y, w] = p.cover.view;
@@ -37,11 +35,10 @@ const crop = `width:${(zoom * 100).toFixed(3)}%;left:${((-x / w) * 100).toFixed(
   <p class="card__summary">{p.summary}</p>
   <p class="card__proof"><span class="card__stat">{proof.stat}</span> <span class="card__statk">{proof.label}</span></p>
   <ul class="tags" aria-label="Stack">
-    {shown.map((t) => <li class="tag">{t}</li>)}
-    {more > 0 && <li class="tag tag--more">+{more} more</li>}
+    {p.stack.map((t) => <li class="tag">{t}</li>)}
   </ul>
   <div class="card__foot">
-    <a class="btn btn--go" href={href(`work/${p.slug}/`)}>Case study <Icon name="right" /></a>
+    <a class="btn btn--accent btn--go" href={href(`work/${p.slug}/`)}>Case study<span class="sr-only"> of {p.title}</span> <Icon name="right" /></a>
     <a class="icon-btn" href={p.repo} rel="noopener" target="_blank" aria-label={`${p.title} source on GitHub`}><Icon name="github" /></a>
     {p.live && <a class="icon-btn" href={p.live} rel="noopener" target="_blank" aria-label={`Open ${p.title} live`}><Icon name="out" /></a>}
   </div>

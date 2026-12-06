@@ -50,7 +50,7 @@ export type Project = {
   pipeline: Step[]; // the "how it works" figure, read left to right
   context: string;
   idea: string;
-  details: Detail[]; // the first is the headline figure, also shown on the project's card
+  details: Detail[]; // measurements only; the first is the headline figure, also shown on the project's card
   outcome: string;
   repo: string;
   live?: string;
@@ -125,11 +125,6 @@ export const projects: Project[] = [
         stat: '1,174',
         label: 'pytest tests',
         text: 'Plus 353 web unit tests and 49 Playwright end-to-end specs, with 97% coverage on the core and the API.',
-      },
-      {
-        stat: '3',
-        label: 'judges per run',
-        text: 'Rule-based, LLM-rubric and consistency judges read the whole trace and the tool calls, not only the final answer.',
       },
     ],
     outcome:
@@ -245,19 +240,9 @@ export const projects: Project[] = [
         label: 'candidate pain points per transcript, at most',
         text: 'Each one is schema-validated, its quote must appear verbatim in the transcript, and invalid finding IDs are downgraded instead of trusted.',
       },
-      {
-        stat: '1',
-        label: 'transaction per save',
-        text: 'Approved findings are written in a single transaction, so a study is never left half updated.',
-      },
-      {
-        stat: 'Every',
-        label: 'Server Action validated',
-        text: 'Zod checks every Server Action. URL-based filters, cross-entity search, a live dashboard and a printable report sit on top.',
-      },
     ],
     outcome:
-      'Released as v1.0.0 with a seeded sample study and a GitHub Actions pipeline that lints, type-checks, runs an AI self-check and builds.',
+      'Released as v1.0.0 with a seeded sample study and a GitHub Actions pipeline that lints, type-checks, runs an AI self-check and builds. Zod checks every Server Action, approved findings are written in a single transaction so a study is never left half updated, and URL-based filters, cross-entity search, a live dashboard and a printable report sit on top.',
     repo: 'https://github.com/AlfredBateman/investorlens',
     cover: {
       src: ilJourney,
@@ -447,10 +432,12 @@ export const about = {
       { name: 'Gemini API', icon: 'googlegemini' }, { name: 'LiteLLM', logo: litellmLogo }, { name: 'MCP', icon: 'modelcontextprotocol' },
     ] },
     { group: 'Infra', items: [
-      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS (EC2, S3, RDS)', logo: awsLogo, tile: true },
+      { name: 'Docker', icon: 'docker' }, { name: 'GitHub Actions', icon: 'githubactions' }, { name: 'AWS', logo: awsLogo, tile: true },
       { name: 'Linux', icon: 'linux' }, { name: 'Git', icon: 'git' }, { name: 'Vercel', icon: 'vercel' }, { name: 'Render', icon: 'render' },
     ] },
   ] as { group: string; items: Tech[] }[],
+  // Certificates from this issuer fold into a "7 courses on …" row on the home page.
+  foldIssuer: 'Infosys Springboard',
   // As on the résumé (Dec 2026), newest platform first; Infosys Springboard courses newest year first.
   certifications: [
     { name: 'AWS Cloud Practitioner Essentials (course)', issuer: 'AWS', logo: awsLogo, tile: true },
