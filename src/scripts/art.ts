@@ -67,7 +67,7 @@ function animate(el: HTMLElement) {
   const anchor = () => {
     const r = layers()[0].getBoundingClientRect(); // the layer can be wider than the box on phones
     const fx = mode === 'sky' ? SUN.x : mode === 'ocean' ? 0.91 : 0.5;
-    const fy = mode === 'sky' ? (isDay() ? SUN.yEvening : SUN.y) : mode === 'ocean' ? 0.45 : 0.4;
+    const fy = mode === 'sky' ? SUN.y : mode === 'ocean' ? 0.45 : 0.4;
     return { x: r.left + r.width * fx, y: r.top + r.height * fy, w: r.width, h: r.height };
   };
 

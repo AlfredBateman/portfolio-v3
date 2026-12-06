@@ -22,7 +22,7 @@ export type SkyScene = {
   cols1?: number;
 };
 
-export const SUN = { x: 0.68, y: 0.36, yEvening: 0.5 }; // the sun's centre, as fractions of the box; lower in the evening
+export const SUN = { x: 0.68, y: 0.5 }; // the sun's centre, as fractions of the box: low, half behind the far ridge, day and night
 
 // Mountain ridges: a far one and a near one, with sharp peaks (|sin| folds) over smooth swells.
 function ridge(x: number, H: number, far: boolean) {
@@ -37,7 +37,7 @@ export function sky(s: SkyScene): Frame {
   const { cols, rows, t, day } = s;
   const W = cols, H = rows * ASPECT;
   const c0 = s.cols0 ?? 0, c1 = s.cols1 ?? cols;
-  const cx = W * SUN.x, cy = H * (day ? SUN.yEvening : SUN.y);
+  const cx = W * SUN.x, cy = H * SUN.y;
   const R = Math.min(H * 0.16, 13) * (day ? 1.12 : 1); // the evening sun looks bigger, low on the horizon
   const look = s.look ?? { x: 0, y: 0 };
   const blink = clamp(s.blink ?? 0);

@@ -270,7 +270,7 @@ export type OceanScene = {
   drops?: Drop[];
   robotX?: number; // 0..1 across the width
   robot?: boolean; // false: just the sea
-  day?: boolean; // the light theme's evening: lit clouds, gulls, a sun setting into the sea; night: stars
+  day?: boolean; // the light theme's daytime sea: clouds, gulls, glints on the water; night: stars
 };
 
 const FALL = 0.45; // seconds a drop takes to fall
@@ -373,16 +373,10 @@ export function ocean(s: OceanScene): Frame {
         bch = ' .-~='[clamp(Math.round(v * 4), 0, 4)];
       }
 
-      // Evening: the sun half sunk on the horizon, and its reflection shimmering down the water toward you.
-      if (day) {
-        const sx = W * 0.2, sr = 7.5;
-        const ds = Math.hypot(px - sx, (py - level) * 1.05);
-        if (depth < 0 && ds < sr) { mch = ds < sr * 0.55 ? '@' : ds < sr * 0.85 ? '%' : '*'; bch = ' '; }
-        else if (depth > 1 && Math.abs(px - sx) < sr * 0.8 + depth * 0.45) {
-          const flick = hash(c, r + Math.floor(t * 5)) ;
-          const fade = Math.exp(-depth / 16) * (1 - Math.abs(px - sx) / (sr * 0.8 + depth * 0.45));
-          if (flick < fade * 1.4) { mch = flick < fade * 0.5 ? '=' : '-'; bch = ' '; }
-        }
+      // Day: a few white glints on the water near the surface, twinkling as the light catches them.
+      if (day && depth > 1.6 && depth < 9) {
+        const g = hash(c, r + Math.floor(t * 3));
+        if (g > 0.985) { mch = g > 0.995 ? '*' : '+'; bch = ' '; }
       }
 
       // A falling drop.

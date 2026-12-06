@@ -279,17 +279,17 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .art[data-art='lost'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
 
 /* Hero sky. Night: deep blue, a warm glow round the sun, slate hills, a gold sun. Day: blue sky, white clouds, hazy hills,
-   an orange sun. The glow sits behind the sun (SUN in sky.ts: 68% across, 36% down) and breathes. */
+   an orange sun. The glow sits behind the sun (SUN in sky.ts: 68% across, 50% down) and breathes. */
 .art[data-art='sky'] {
   background:
-    radial-gradient(circle at var(--sun-x) 36%, rgb(255 168 60 / 0.22), transparent 26%),
+    radial-gradient(circle at var(--sun-x) 50%, rgb(255 168 60 / 0.22), transparent 26%),
     linear-gradient(180deg, #02040b 0%, #070d1d 45%, #14182a 70%, #1c1720 100%);
 }
 .art[data-art='sky']::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 190 90 / 0.16), transparent 18%);
+  background: radial-gradient(circle at var(--sun-x) 50%, rgb(255 190 90 / 0.16), transparent 18%);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -302,7 +302,7 @@ html:not(.js) .bar__clock { visibility: hidden; }
 
 /* Light theme: evening. A violet sky warming through rose to gold at the horizon; the sun low and big, a pale gold
    disc in an orange glow, half behind the far ridge; clouds lit peach from below; hills as purple silhouettes, the far
-   ridge hazy, the near one dark (a vertical gradient clipped to the characters). The glow follows SUN.yEvening. */
+   ridge hazy, the near one dark (a vertical gradient clipped to the characters). The glow follows SUN. */
 [data-theme='light'] .art[data-art='sky'] {
   background:
     radial-gradient(circle at var(--sun-x) 50%, rgb(255 178 90 / 0.55), transparent 26%),
@@ -323,18 +323,18 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .art[data-art='ocean'] [data-variant='night'] .art__bg { color: var(--sea); opacity: 0.85; }
 .art[data-art='ocean'] [data-variant='night'] .art__mid { color: #a9b8d6; }
 .art[data-art='ocean'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
-/* Light theme: evening sea. The same violet-to-gold sky, the sun setting into the water on the left and its reflection
-   shimmering toward you (gold, in the sky layer), the water glowing orange at the horizon and deepening to indigo. The
-   waves change colour with depth: dark crests on the bright water, rose foam in the dark water below. */
-[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #3b2e74 0%, #7a4789 24%, #c85f7d 42%, #f2955a 54%, #ffbf73 59%, #e58a62 63%, #8f4d78 76%, #3a2d62 90%, #241f4a 100%); }
-.art[data-art='ocean'] [data-variant='day'] .art__bg {
+/* Light theme: a daytime sea under a soft blue sky, with only a faint warm hint at the horizon to echo the evening hero.
+   The water stays a clear mid-blue all the way down so the dark-blue waves never sink into it. The sky layer is a
+   gradient clipped to the characters: white clouds up high, dark gulls lower down, white glints on the water. */
+[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #a9cff0 0%, #c7def3 32%, #eadfd6 50%, #d6e8f2 55%, #8cc4e8 60%, #67acdc 74%, #4f9ad0 100%); }
+.art[data-art='ocean'] [data-variant='day'] .art__bg { color: #0d3a66; }
+.art[data-art='ocean'] [data-variant='day'] .art__mid {
   color: transparent;
-  background: linear-gradient(180deg, #4a2347 0%, #4a2347 62%, #5b2a52 66%, #f3b6a6 80%, #ffd6c4 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 21%, #33506e 23%, #33506e 50%, #ffffff 54%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
-.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffe1a0; text-shadow: 0 0 6px rgb(255 170 80 / 0.6); }
-.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #3fe08a; text-shadow: 0 0 2px #1d1033; }
+.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #0e8a43; text-shadow: 0 0 2px #ffffff; }
 
 .foot__quote {
   position: absolute;
@@ -354,7 +354,8 @@ html:not(.js) .bar__clock { visibility: hidden; }
 }
 .foot__quote p::before,
 .foot__quote p::after { color: var(--sea); }
-[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #ffc56f; }
+[data-theme='light'] .foot__quote p { color: #0b2a3d; text-shadow: 0 0 14px rgb(255 255 255 / 0.9), 0 0 3px rgb(255 255 255 / 0.9); }
+[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #2f7fc0; }
 .foot__quote p::before { content: '“'; }
 .foot__quote p::after { content: '”'; }
 
