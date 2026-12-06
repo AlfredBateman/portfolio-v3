@@ -36,8 +36,8 @@
   rim, so it reads as a solid object in plain characters.
 - **Attribution.** The Android robot is CC BY 3.0 (Google). The footer sea and the 404 robot carry the credit as their
   hover title, and the README repeats it.
-- **All five projects are visible at once.** Recruiters scroll; they don't page sideways. AgentProbe runs across the top
-  of the Projects section, which comes first; the other four sit two by two (one column on phones).
+- **Projects are a carousel on a native scroll-snap track,** first on the page. It works by swipe, trackpad and keyboard
+  with no script; the script only adds the buttons and the counter.
 - **Project cards show the real product, at its most convincing.** Every project's repository has screenshots; the card
   shows the one that proves something (AgentProbe's verdict, StockPilot's "why this matched"), cropped in CSS, with the
   project's headline figure under its summary; the project page shows two or three, opening full size in a `<dialog>`.

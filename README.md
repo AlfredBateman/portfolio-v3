@@ -13,8 +13,8 @@ then, and a click sets off a flare. Every page ends on an ASCII night sea under 
 rise": the Android robot's head bobs in the waves, and each click drops a drop that ripples out. Both scenes look the
 same in either theme. A pause
 button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page leads with five
-projects (AgentProbe across the top, then StockPilot, InvestorLens, CanvasLint and SnapCode CLI two by two), then about,
-education, stack, certifications and contact; each project has its own case-study page. A light theme is one click away.
+projects in a carousel (AgentProbe, StockPilot, InvestorLens, CanvasLint and SnapCode CLI), then about, education, stack,
+certifications and contact; each project has its own case-study page. A light theme is one click away.
 
 ## Stack
 
@@ -105,7 +105,7 @@ src/lib/robot.ts          ... and the sea in the footer
 src/lib/sky.ts            the hero: evening sun, sky and hills
 src/lib/face.ts           the avatar: the ASCII portrait (its brightness grid is src/lib/face-data.ts, from scripts/face.mjs)
 src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
-src/scripts/site.ts       theme switch, pause button, clock, top bar, copy email, reveals, counters, screenshot viewer
+src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters, screenshot viewer
 scripts/og.mjs            renders public/og.png, the link preview
 src/styles/global.css     every style
 DESIGN.md                 the design system and the decisions behind it

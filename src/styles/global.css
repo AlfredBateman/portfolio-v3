@@ -470,24 +470,70 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .facts dd { font: 600 25px/1.2 var(--mono); letter-spacing: -0.02em; }
 .facts > div { display: flex; flex-direction: column; gap: 2px; }
 
-/* --- projects: all five at once, AgentProbe across the top, the rest two by two ------------------------------------ */
+/* --- projects carousel ----------------------------------------------------------------------------------------------- */
 .section--projects { padding-block: 48px; } /* a little more room than the other sections: this is the one that matters */
-.cards { display: grid; gap: 16px; }
-@media (min-width: 600px) {
-  .cards { grid-template-columns: 1fr 1fr; align-items: start; }
-  .cards > .card:first-child { grid-column: 1 / -1; }
+.carousel__nav { display: none; gap: 6px; align-items: center; }
+html.js .carousel__nav { display: flex; }
+.carousel__count {
+  min-width: 42px;
+  text-align: center;
+  color: var(--muted);
+  font: 500 12px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.carousel__btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--fast), border-color var(--fast), opacity var(--fast), transform var(--med) var(--spring);
+}
+.carousel__btn:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+.carousel__btn[data-next]:hover:not(:disabled) { transform: translateX(2px); }
+.carousel__btn[data-prev]:hover:not(:disabled) { transform: translateX(-2px); }
+.carousel__btn:active:not(:disabled) { transform: scale(0.9); transition-duration: 80ms; }
+.carousel__btn:disabled { opacity: 0.35; cursor: default; }
+.carousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 88%;
+  gap: 14px;
+  margin-inline: calc(var(--pad) * -1);
+  padding: 2px var(--pad) 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad);
+  scrollbar-width: none;
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+@media (max-width: 560px) {
+  .carousel__track { grid-auto-columns: 92%; gap: 10px; }
 }
 
 .card {
+  position: relative; /* keeps absolutely placed bits (like .sr-only text) inside the track's scroll box */
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel);
   overflow: hidden;
-  transition: border-color var(--med), box-shadow var(--med);
+  transition: border-color var(--med), box-shadow var(--med), transform var(--med) var(--out), opacity var(--med);
 }
 .card:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); box-shadow: 0 18px 40px -24px rgb(61 220 132 / 0.5); }
+/* The cards either side of the current one step back: their screenshots fade, their text stays readable (WCAG
+   contrast). */
+@media (min-width: 561px) {
+  html.js .card:not([data-active]) .card__cover { opacity: 0.45; transition: opacity var(--med); }
+  html.js .card:not([data-active]):hover .card__cover { opacity: 0.8; }
+}
 .card__logo {
   display: inline-block;
   width: 28px;
@@ -521,6 +567,7 @@ html:not(.js) .bar__clock { visibility: hidden; }
   pointer-events: none;
 }
 .card:hover .card__cover img { transform: scale(1.035); }
+html.js .card:not([data-active]) .card__cover img { filter: saturate(0.6); }
 .card__body { display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 20px; flex: 1; }
 .card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .card__title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
@@ -952,6 +999,7 @@ html:not(.js) .shot__hint { display: none; }
   .bar__btn { width: 40px; height: 40px; }
   .bar__btn:last-child { margin-right: -10px; }
   .bar { gap: 8px; }
+  .carousel__btn { width: 40px; height: 40px; }
   .icon-btn, .card__foot .icon-btn { width: 44px; height: 44px; }
   .btn, .card__foot .btn { height: 44px; }
   .copy { width: 40px; height: 40px; }
@@ -967,7 +1015,8 @@ html:not(.js) .shot__hint { display: none; }
    only hover candy are switched off there. Press feedback (:active) stays. */
 @media (hover: none) {
   .btn:hover, .icon-btn:hover, .chip:hover, .stat:hover,
-  .card:hover .card__cover img, .list > li:hover .list__icon, .shot a:hover img { transform: none; }
+  .card:hover .card__cover img, .list > li:hover .list__icon, .shot a:hover img,
+  .carousel__btn:hover:not(:disabled) { transform: none; }
   .card:hover { box-shadow: none; border-color: var(--line); }
 }
 
