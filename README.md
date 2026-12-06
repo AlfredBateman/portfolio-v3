@@ -7,11 +7,11 @@ software engineer role (backend / full-stack).
 
 **Live:** https://alfredbateman.github.io/portfolio-v3/
 
-One dark column, dashed rules and Android green. The hero is an ASCII sun over a mountain ridge: a sleepy sun in a starry
-night sky (with the odd shooting star) in the dark theme, a bright one among drifting clouds and birds in the light theme.
-It watches the pointer, blinks, says a line now and then, and a click sets off a flare. Every page ends on an ASCII sea,
-night or day to match, under the line "from each drop, doth the ocean rise": the Android robot's head bobs in the waves,
-and each click drops a drop that ripples out. A pause
+One dark column, dashed rules and Android green. The hero is an ASCII evening: a big low sun half set behind two mountain
+ridges, under a violet-to-gold sky with drifting clouds and birds. It watches the pointer, blinks, says a line now and
+then, and a click sets off a flare. Every page ends on an ASCII night sea under the line "from each drop, doth the ocean
+rise": the Android robot's head bobs in the waves, and each click drops a drop that ripples out. Both scenes look the
+same in either theme. A pause
 button in the top bar stops every animation (and `prefers-reduced-motion` stops them for you). The home page covers about, five
 projects (AgentProbe, StockPilot, InvestorLens, CanvasLint and SnapCode CLI) in a carousel, education, certifications, stack and
 contact; each project has its own case-study page. A light theme is one click away.
@@ -98,7 +98,7 @@ src/pages/                home, work/[slug], 404 (about/ redirects to the home p
 src/components/           top bar, footer, ASCII art, project card, icons
 src/lib/robot.ts          the ASCII Android robot (pure functions, shared by the build and the browser)
 src/lib/robot.ts          ... and the sea in the footer
-src/lib/sky.ts            the hero: sun, sky and hills, night and day
+src/lib/sky.ts            the hero: evening sun, sky and hills
 src/scripts/art.ts        animates the scenes: waving, blinking, speech bubbles, eyes on the pointer, drops and ripples
 src/scripts/site.ts       theme switch, pause button, clock, top bar, carousel, copy email, reveals, counters
 src/styles/global.css     every style

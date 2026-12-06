@@ -1,5 +1,5 @@
-/* One column, dashed rules, Android green. Dark by default; [data-theme="light"] flips the page (the ASCII art stays
-   dark, it is a picture). */
+/* One column, dashed rules, Android green. Dark by default; [data-theme="light"] flips the page. The ASCII art is a
+   picture and looks the same in both themes: an evening sky up top, a night sea at the bottom. */
 
 :root {
   color-scheme: dark;
@@ -243,7 +243,6 @@ html:not(.js) .bar__clock { visibility: hidden; }
   container-type: inline-size;
   overflow: hidden;
   background: linear-gradient(180deg, #030303 0%, #0d0e0e 45%, #222423 100%);
-  transition: background-color var(--slow);
 }
 .art__scene { position: relative; }
 .art__layer {
@@ -260,11 +259,6 @@ html:not(.js) .bar__clock { visibility: hidden; }
   text-rendering: geometricPrecision;
 }
 .art__layer + .art__layer { position: absolute; top: 0; left: 0; }
-/* One variant per theme: night unless the light theme is on. */
-.art__scene[data-variant='day'] { display: none; }
-[data-theme='light'] .art__scene[data-variant='day'] { display: block; }
-[data-theme='light'] .art__scene[data-variant='night'] { display: none; }
-
 @media (max-width: 560px) {
   .art[data-art='sky'] { --view: 96; --shift: 58; }
   .art[data-art='lost'] { --view: 92; --shift: 34; }
@@ -278,63 +272,40 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .art[data-art='lost'] .art__bg { color: #4a4e4c; }
 .art[data-art='lost'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
 
-/* Hero sky. Night: deep blue, a warm glow round the sun, slate hills, a gold sun. Day: blue sky, white clouds, hazy hills,
-   an orange sun. The glow sits behind the sun (SUN in sky.ts: 68% across, 50% down) and breathes. */
+/* Hero, the same in both themes: evening. A violet sky warming through rose to gold at the horizon; the sun low and big,
+   a pale gold disc in an orange glow, half behind the far ridge; clouds lit peach from below; hills as purple
+   silhouettes, the far ridge hazy, the near one dark (a vertical gradient clipped to the characters). The glow sits
+   behind the sun (SUN in sky.ts: 68% across, 50% down) and breathes. */
 .art[data-art='sky'] {
   background:
-    radial-gradient(circle at var(--sun-x) 50%, rgb(255 168 60 / 0.22), transparent 26%),
-    linear-gradient(180deg, #02040b 0%, #070d1d 45%, #14182a 70%, #1c1720 100%);
+    radial-gradient(circle at var(--sun-x) 50%, rgb(255 178 90 / 0.55), transparent 26%),
+    linear-gradient(180deg, #2a2a66 0%, #4f3a86 22%, #8e4d8f 40%, #d4667a 54%, #f39257 63%, #ffc56f 71%, #f6a874 80%, #c97476 89%, #8f5577 100%);
 }
 .art[data-art='sky']::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at var(--sun-x) 50%, rgb(255 190 90 / 0.16), transparent 18%);
+  background: radial-gradient(circle at var(--sun-x) 50%, rgb(255 214 140 / 0.45), transparent 17%);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .art[data-art='sky']::before { animation: breathe 4s ease-in-out infinite; }
 }
 @keyframes breathe { 50% { opacity: 0.35; transform: scale(1.04); } }
-.art[data-art='sky'] [data-variant='night'] .art__bg { color: #a9b8d6; }
-.art[data-art='sky'] [data-variant='night'] .art__mid { color: #4d5d78; }
-.art[data-art='sky'] [data-variant='night'] .art__fg { color: #ffc266; text-shadow: 0 0 10px rgb(255 170 60 / 0.55); }
-
-/* Light theme: evening. A violet sky warming through rose to gold at the horizon; the sun low and big, a pale gold
-   disc in an orange glow, half behind the far ridge; clouds lit peach from below; hills as purple silhouettes, the far
-   ridge hazy, the near one dark (a vertical gradient clipped to the characters). The glow follows SUN. */
-[data-theme='light'] .art[data-art='sky'] {
-  background:
-    radial-gradient(circle at var(--sun-x) 50%, rgb(255 178 90 / 0.55), transparent 26%),
-    linear-gradient(180deg, #2a2a66 0%, #4f3a86 22%, #8e4d8f 40%, #d4667a 54%, #f39257 63%, #ffc56f 71%, #f6a874 80%, #c97476 89%, #8f5577 100%);
-}
-[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 50%, rgb(255 214 140 / 0.45), transparent 17%); }
-.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffd3c4; text-shadow: 0 1px 0 rgb(90 40 90 / 0.45), 0 0 8px rgb(255 190 170 / 0.35); }
-.art[data-art='sky'] [data-variant='day'] .art__mid {
+.art[data-art='sky'] .art__bg { color: #ffd3c4; text-shadow: 0 1px 0 rgb(90 40 90 / 0.45), 0 0 8px rgb(255 190 170 / 0.35); }
+.art[data-art='sky'] .art__mid {
   color: transparent;
   background: linear-gradient(180deg, #24123c 0%, #24123c 48%, #8a5a86 58%, #6f4473 68%, #42264f 78%, #2a1838 88%, #1c1028 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
-.art[data-art='sky'] [data-variant='day'] .art__fg { color: #fff0b8; text-shadow: 0 0 2px #ff8a2a, 0 0 10px rgb(255 140 40 / 0.75); }
+.art[data-art='sky'] .art__fg { color: #fff0b8; text-shadow: 0 0 2px #ff8a2a, 0 0 10px rgb(255 140 40 / 0.75); }
 
-/* Footer sea. Night: dark water, blue waves, pale stars. Day: a light sky going down into deep blue water. */
+/* Footer sea, the same in both themes: night. Dark water, blue waves, pale stars, the robot in green. */
 .art[data-art='ocean'] { background: linear-gradient(180deg, #030405 0%, #06121a 55%, #0a2030 100%); }
-.art[data-art='ocean'] [data-variant='night'] .art__bg { color: var(--sea); opacity: 0.85; }
-.art[data-art='ocean'] [data-variant='night'] .art__mid { color: #a9b8d6; }
+.art[data-art='ocean'] .art__bg { color: var(--sea); opacity: 0.85; }
+.art[data-art='ocean'] .art__mid { color: #a9b8d6; }
 .art[data-art='ocean'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
-/* Light theme: a daytime sea under a soft blue sky, with only a faint warm hint at the horizon to echo the evening hero.
-   The water stays a clear mid-blue all the way down so the dark-blue waves never sink into it. The sky layer is a
-   gradient clipped to the characters: white clouds up high, dark gulls lower down, white glints on the water. */
-[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #a9cff0 0%, #c7def3 32%, #eadfd6 50%, #d6e8f2 55%, #8cc4e8 60%, #67acdc 74%, #4f9ad0 100%); }
-.art[data-art='ocean'] [data-variant='day'] .art__bg { color: #0d3a66; }
-.art[data-art='ocean'] [data-variant='day'] .art__mid {
-  color: transparent;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 21%, #33506e 23%, #33506e 50%, #ffffff 54%, #ffffff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #0e8a43; text-shadow: 0 0 2px #ffffff; }
 
 .foot__quote {
   position: absolute;
@@ -354,8 +325,6 @@ html:not(.js) .bar__clock { visibility: hidden; }
 }
 .foot__quote p::before,
 .foot__quote p::after { color: var(--sea); }
-[data-theme='light'] .foot__quote p { color: #0b2a3d; text-shadow: 0 0 14px rgb(255 255 255 / 0.9), 0 0 3px rgb(255 255 255 / 0.9); }
-[data-theme='light'] .foot__quote p::before, [data-theme='light'] .foot__quote p::after { color: #2f7fc0; }
 .foot__quote p::before { content: '“'; }
 .foot__quote p::after { content: '”'; }
 

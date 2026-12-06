@@ -270,7 +270,6 @@ export type OceanScene = {
   drops?: Drop[];
   robotX?: number; // 0..1 across the width
   robot?: boolean; // false: just the sea
-  day?: boolean; // the light theme's daytime sea: clouds, gulls, glints on the water; night: stars
 };
 
 const FALL = 0.45; // seconds a drop takes to fall
@@ -313,19 +312,8 @@ export function ocean(s: OceanScene): Frame {
 
   const fg: string[][] = [];
   const bg: string[][] = [];
-  const mid: string[][] = []; // sky: stars at night, clouds and gulls by day
-  const day = !!s.day;
+  const mid: string[][] = []; // the stars, in their own colour
   const surf: number[] = [];
-  const gullX = ((t * 6) % (W + 40)) - 20, gullY = level * 0.42 + Math.sin(t * 0.7) * 1.5;
-  const cloud = (px: number, py: number) => {
-    let v = 0;
-    for (const [x0, y0, sc, sp] of [[20, 0.22, 1, 0.9], [95, 0.12, 0.8, 0.6], [150, 0.3, 0.9, 1.1]]) {
-      const x = ((x0 + t * sp) % (W + 50)) - 25;
-      const dx = (px - x) / (13 * sc), dy = (py - level * y0) / (3 * sc);
-      v = Math.max(v, Math.exp(-(dx * dx + dy * dy) * 2));
-    }
-    return v;
-  };
   for (let c = 0; c < cols; c++) surf.push(surface(c + 0.5));
 
   for (let r = 0; r < rows; r++) {
@@ -355,12 +343,7 @@ export function ocean(s: OceanScene): Frame {
         } else if (s.robot === false || robotSDF(px, py, noEyes) >= 0) {
           const star = hash(c, r);
           if (depth > -1.2) bch = '.'; // spray just above the crest
-          else if (!day && py < level * 0.7 && star > 0.985) mch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '.';
-          else if (day) {
-            const cl = cloud(px, py);
-            if (cl > 0.2) mch = ' .:oO'[clamp(Math.round(cl * 4 + BAYER[r % 4][c % 4] - 0.5), 1, 4)];
-            if (Math.abs(py - gullY) < 1 && (Math.abs(px - gullX) < 0.6 || Math.abs(px - gullX - 4) < 0.6)) mch = Math.sin(t * 7) > 0 ? 'v' : '-';
-          }
+          else if (py < level * 0.7 && star > 0.985) mch = Math.sin(t * (1 + star * 2) + star * 40) > 0.2 ? '+' : '.';
         }
       } else if (depth < 1.6) {
         // The crest line, drawn by slope.
@@ -371,12 +354,6 @@ export function ocean(s: OceanScene): Frame {
         const ripple = 0.5 + 0.5 * Math.sin(px * 0.32 + py * 0.9 - t * 2.2 + Math.sin(px * 0.05 + t * 0.4) * 2);
         const v = clamp(Math.exp(-depth / 14) * (0.45 + 0.55 * ripple)) + BAYER[r % 4][c % 4] * 0.3 - 0.1;
         bch = ' .-~='[clamp(Math.round(v * 4), 0, 4)];
-      }
-
-      // Day: a few white glints on the water near the surface, twinkling as the light catches them.
-      if (day && depth > 1.6 && depth < 9) {
-        const g = hash(c, r + Math.floor(t * 3));
-        if (g > 0.985) { mch = g > 0.995 ? '*' : '+'; bch = ' '; }
       }
 
       // A falling drop.
