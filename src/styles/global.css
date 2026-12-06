@@ -300,25 +300,41 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .art[data-art='sky'] [data-variant='night'] .art__mid { color: #4d5d78; }
 .art[data-art='sky'] [data-variant='night'] .art__fg { color: #ffc266; text-shadow: 0 0 10px rgb(255 170 60 / 0.55); }
 
+/* Day: a clear morning. Deep blue overhead, warming to a sunrise band behind the hills; a gold sun that holds its own
+   against the blue; clouds with a hint of shadow so they read as shapes; hills shaded by distance (hazy blue far away,
+   forest green up close) by clipping a vertical gradient to the characters. */
 [data-theme='light'] .art[data-art='sky'] {
   background:
-    radial-gradient(circle at var(--sun-x) 36%, rgb(255 236 150 / 0.55), transparent 24%),
-    linear-gradient(180deg, #3d9be0 0%, #73b9ea 45%, #b2dbf4 72%, #e3f2fb 100%);
+    radial-gradient(circle at var(--sun-x) 36%, rgb(255 214 120 / 0.42), transparent 22%),
+    linear-gradient(180deg, #1f6fb8 0%, #3f8fd2 30%, #7fb8e4 52%, #c9dfee 66%, #f6dcb4 80%, #fbe9d0 100%);
 }
-[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 255 220 / 0.5), transparent 16%); }
-.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffffff; text-shadow: 0 0 6px rgb(255 255 255 / 0.6); }
-.art[data-art='sky'] [data-variant='day'] .art__mid { color: #3f6b86; }
-.art[data-art='sky'] [data-variant='day'] .art__fg { color: #ff9500; text-shadow: 0 0 10px rgb(255 214 0 / 0.75); }
+[data-theme='light'] .art[data-art='sky']::before { background: radial-gradient(circle at var(--sun-x) 36%, rgb(255 236 180 / 0.35), transparent 15%); }
+.art[data-art='sky'] [data-variant='day'] .art__bg { color: #ffffff; text-shadow: 0 1px 0 rgb(31 90 150 / 0.35), 0 0 8px rgb(255 255 255 / 0.5); }
+.art[data-art='sky'] [data-variant='day'] .art__mid {
+  color: transparent;
+  background: linear-gradient(180deg, #17406b 0%, #17406b 46%, #6f86a3 56%, #56708c 68%, #3e6b4c 76%, #24513a 86%, #1a3f2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.art[data-art='sky'] [data-variant='day'] .art__fg { color: #ff9d0a; text-shadow: 0 0 1px #a84300, 0 0 8px rgb(255 170 20 / 0.55); }
 
 /* Footer sea. Night: dark water, blue waves, pale stars. Day: a light sky going down into deep blue water. */
 .art[data-art='ocean'] { background: linear-gradient(180deg, #030405 0%, #06121a 55%, #0a2030 100%); }
 .art[data-art='ocean'] [data-variant='night'] .art__bg { color: var(--sea); opacity: 0.85; }
 .art[data-art='ocean'] [data-variant='night'] .art__mid { color: #a9b8d6; }
 .art[data-art='ocean'] .art__fg { color: #3ddc84; text-shadow: 0 0 12px rgb(61 220 132 / 0.35); }
-[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #9fd2f2 0%, #c7e6f8 40%, #6fb3e0 62%, #2d7fb6 100%); }
-.art[data-art='ocean'] [data-variant='day'] .art__bg { color: #0c4f7d; }
-.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffffff; }
-.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #138a46; text-shadow: none; }
+/* Day sea: a pale morning sky over turquoise water that deepens to navy. The waves change colour with depth (a
+   gradient clipped to the characters): dark crests at the surface, turning to pale foam in the deep water so they
+   never sink into it. */
+[data-theme='light'] .art[data-art='ocean'] { background: linear-gradient(180deg, #a7d4f1 0%, #d4eaf7 46%, #eaf5fb 55%, #7cc6e4 61%, #2f93c6 78%, #125a92 100%); }
+.art[data-art='ocean'] [data-variant='day'] .art__bg {
+  color: transparent;
+  background: linear-gradient(180deg, #0a3557 0%, #0a3557 60%, #0d4a73 66%, #bfe6f7 84%, #e9f7ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.art[data-art='ocean'] [data-variant='day'] .art__mid { color: #ffffff; text-shadow: 0 1px 0 rgb(31 90 150 / 0.3); }
+.art[data-art='ocean'] [data-variant='day'] .art__fg { color: #0e8a43; text-shadow: 0 0 1px #ffffff; }
 
 .foot__quote {
   position: absolute;
@@ -332,8 +348,8 @@ html:not(.js) .bar__clock { visibility: hidden; }
 .foot__quote p {
   display: inline-block;
   color: #eef3f1;
-  font: 500 clamp(15px, 3.4cqi, 21px) / 1.4 var(--mono);
-  letter-spacing: 0.01em;
+  font: italic 400 clamp(22px, 5cqi, 34px) / 1.25 'Instrument Serif', Georgia, serif;
+  letter-spacing: 0.005em;
   text-shadow: 0 0 18px rgb(0 0 0 / 0.9), 0 0 4px rgb(0 0 0 / 0.9);
 }
 [data-theme='light'] .foot__quote p { color: #0b2a3d; text-shadow: 0 0 16px rgb(255 255 255 / 0.95), 0 0 4px rgb(255 255 255 / 0.9); }
@@ -481,6 +497,9 @@ html:not(.js) .bar__clock { visibility: hidden; }
   vertical-align: 1px;
 }
 .tech svg { width: 12px; height: 12px; color: var(--brand, currentColor); }
+.tech .logo { width: 12px; height: 12px; }
+.tech .logo img { border-radius: 2px; }
+.tech--strong { font-weight: 500; }
 .tech { transition: border-color var(--fast), transform var(--med) var(--spring); }
 .tech:hover { border-color: color-mix(in oklab, var(--brand, var(--muted)) 55%, var(--line)); transform: translateY(-1px); }
 
@@ -731,7 +750,7 @@ html.js .card:not([data-active]) .card__cover img { filter: saturate(0.6); }
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 10px;
-  align-items: baseline;
+  align-items: center;
   padding: 7px 0;
 }
 .kv dt { display: flex; align-items: center; gap: 12px; }
@@ -747,7 +766,7 @@ html.js .card:not([data-active]) .card__cover img { filter: saturate(0.6); }
   place-items: center;
   width: 28px;
   height: 28px;
-  margin-right: -6px;
+  margin-left: -6px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -797,9 +816,6 @@ html:not(.js) .copy { display: none; }
 .foot__top { display: inline-flex; align-items: center; gap: 6px; }
 .foot__top .i { transition: transform var(--med) var(--spring); }
 .foot__top:hover .i { transform: translateY(-3px); }
-.foot__hint { color: var(--muted); }
-html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .foot__hint { visibility: hidden; } }
 
 /* --- project page -------------------------------------------------------------------------------------------------- */
 .crumbs {
@@ -969,7 +985,7 @@ html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden;
 }
 
 /* Standalone small links get a taller hit area without moving anything (WCAG 2.5.8: 24 px; inline links are exempt). */
-.crumbs a, .foot__top, .kv a, .foot__credit a { padding-block: 6px; margin-block: -6px; }
+.crumbs a, .foot__top, .kv a { padding-block: 6px; margin-block: -6px; }
 
 /* The pause button stops every CSS animation on the page. */
 [data-motion='off'] *, [data-motion='off'] *::before, [data-motion='off'] *::after { animation-play-state: paused !important; }
@@ -986,3 +1002,9 @@ html:not(.js) .foot__hint, [data-motion='off'] .foot__hint { visibility: hidden;
   .btn--dl:hover .i { animation: none; }
   [data-theme-toggle]:hover .i { transform: none; }
 }
+
+.foot__visits { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .foot__visits:not([hidden]) { animation: visits-in var(--slow) var(--out); }
+}
+@keyframes visits-in { from { opacity: 0; transform: translateY(4px); } }

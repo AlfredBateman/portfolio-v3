@@ -14,8 +14,9 @@ interface Props {
   bubble?: string;
   robot?: boolean; // ocean only: the bobbing head
   label: string;
+  title?: string; // shown on hover: the Android robot's credit (CC BY 3.0 asks for one where it appears)
 }
-const { mode = 'sky', cols = 160, rows = 40, bubble = '', robot = true, label } = Astro.props;
+const { mode = 'sky', cols = 160, rows = 40, bubble = '', robot = true, label, title } = Astro.props;
 const T = 0.8;
 const variants =
   mode === 'sky'
@@ -31,6 +32,7 @@ const variants =
   data-cols={cols}
   data-rows={rows}
   data-robot={robot ? undefined : 'off'}
+  title={title}
 >
   <slot />
   <div role="img" aria-label={label}>

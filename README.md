@@ -23,7 +23,9 @@ contact; each project has its own case-study page. A light theme is one click aw
 - Brand logos from [simple-icons](https://simpleicons.org), inlined at build time
 - No animation library: the ASCII robot is signed distance functions in `src/lib/robot.ts`, rendered once at build time
   (so it shows with JavaScript off) and animated in the page by `src/scripts/art.ts`
-- No trackers, no cookies.
+- No trackers, no cookies. One anonymous visit counter: once per browser session, the live site asks
+  [Abacus](https://abacus.jasoncameron.dev) (a free counting API) to add one, and the footer says "You’re the Nth
+  visitor!". Nothing is counted from localhost; add `?count-visit` to a local URL to see the line.
 
 ## Run it
 
@@ -104,4 +106,5 @@ DESIGN.md                 the design system and the decisions behind it
 ```
 
 The Android robot is reproduced or modified from work created and shared by Google and used according to terms described
-in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
+in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/). On the site the credit is
+the hover title of the footer sea and of the 404 robot.

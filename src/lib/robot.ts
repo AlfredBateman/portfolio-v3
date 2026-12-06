@@ -301,7 +301,7 @@ export function ocean(s: OceanScene): Frame {
 
   // The head, floating: it rides the swell under it and tilts with the slope.
   const R = Math.min(H * 0.22, 9);
-  const cx = W * (s.robotX ?? 0.88);
+  const cx = W * (s.robotX ?? 0.91);
   const sy = surface(cx);
   const slope = (surface(cx + R) - surface(cx - R)) / (2 * R);
   const k: Rig = {

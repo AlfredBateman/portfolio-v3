@@ -3,18 +3,19 @@ import Art from './Art.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 
+const credit = 'Android robot by Google, used under CC BY 3.0';
+
 const { robot = true } = Astro.props as { robot?: boolean };
 ---
 <footer class="foot">
-  <Art mode="ocean" rows={24} robot={robot} label={`ASCII ocean waves rolling under a night sky${robot ? ", with the Android robot's head bobbing in the water" : ""}.`}>
+  <Art mode="ocean" rows={24} robot={robot} label={`ASCII ocean waves${robot ? ", with the Android robot's head bobbing in the water" : ""}.`} title={robot ? credit : undefined}>
     <blockquote class="foot__quote">
       <p>from each drop, doth the ocean rise</p>
     </blockquote>
   </Art>
   <div class="foot__text">
     <p>© {new Date().getFullYear()} {site.name}</p>
-    <span class="foot__hint">Tap or click the sea to add a drop.</span>
-    <p class="foot__credit"><a href="https://developer.android.com/distribute/marketing-tools/brand-guidelines#android_robot" rel="noopener" target="_blank">Android robot by Google, CC BY 3.0</a></p>
+    <p class="foot__visits" data-visits hidden></p>
     <p><a class="foot__top" href="#main">Back to top <Icon name="up" /></a></p>
   </div>
 </footer>

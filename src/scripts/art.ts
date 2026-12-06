@@ -66,7 +66,7 @@ function animate(el: HTMLElement) {
   // Where the face is on screen, for aiming the eyes.
   const anchor = () => {
     const r = layers()[0].getBoundingClientRect(); // the layer can be wider than the box on phones
-    const fx = mode === 'sky' ? SUN.x : mode === 'ocean' ? 0.88 : 0.5;
+    const fx = mode === 'sky' ? SUN.x : mode === 'ocean' ? 0.91 : 0.5;
     const fy = mode === 'sky' ? SUN.y : mode === 'ocean' ? 0.45 : 0.4;
     return { x: r.left + r.width * fx, y: r.top + r.height * fy, w: r.width, h: r.height };
   };

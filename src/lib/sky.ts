@@ -133,9 +133,11 @@ export function sky(s: SkyScene): Frame {
       const slope = (arr: number[]) => arr[Math.min(cols - 1, c + 1)] - arr[Math.max(0, c - 1)];
       if (py >= yn - 0.9) {
         if (py < yn + 1.1) { const sl = slope(nearY); m = sl < -0.8 ? '/' : sl > 0.8 ? '\\' : '_'; }
+        else if (day) { const dd = py - yn; m = BAYER[r % 4][c % 4] < 0.4 + dd / 30 ? (dd < 4 ? ':' : dd < 9 ? '=' : '+') : '.'; } // day: sunlit hills, denser with depth
         else m = BAYER[r % 4][c % 4] < 0.1 + (py - yn) / 45 ? ':' : BAYER[r % 4][c % 4] < 0.3 ? '.' : ' ';
       } else if (py >= yf - 0.9) {
         if (py < yf + 1.1) { const sl = slope(farY); m = sl < -0.8 ? '/' : sl > 0.8 ? '\\' : '_'; }
+        else if (day) m = BAYER[r % 4][c % 4] < 0.3 + (py - yf) / 40 ? ':' : BAYER[r % 4][c % 4] < 0.75 ? '.' : ' ';
         else m = BAYER[r % 4][c % 4] < 0.06 + (py - yf) / 90 ? '.' : ' ';
       }
       if (py >= yf - 0.9) f = ' '; // the sun and its rays sit behind the hills, never in front

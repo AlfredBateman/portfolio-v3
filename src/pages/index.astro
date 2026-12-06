@@ -41,7 +41,8 @@ const T = {
     <h2 class="label" id="about-title"><span class="label__num">01</span>About<span class="label__rule"></span></h2>
     <div class="prose">
       <p>
-        I’m a final-year computer science student at <strong>Chitkara University</strong>, and I build backend and
+        I’m a final-year computer science student at{' '}
+        <span class="tech tech--strong"><BrandIcon name={about.education.school} logo={about.education.logo} size={14} />{about.education.school}</span>, and I build backend and
         full-stack software: typed APIs in{' '}
         {[T.python, T.fastapi, T.ts].map((t, i) => (
           <>{i > 0 && (i === 2 ? ' and ' : ', ')}<span class="tech"><BrandIcon slug={t.icon} name={t.name} />{t.name}</span></>
@@ -133,10 +134,10 @@ const T = {
         <div>
           <dt><Icon name="mail" />Email</dt>
           <dd class="kv__email">
-            <a href={`mailto:${site.email}`}>{site.email}</a>
             <button class="copy" type="button" data-copy={site.email} aria-label="Copy email address">
               <Icon name="copy" class="i copy__idle" /><Icon name="check" class="i copy__done" />
             </button>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
             <span class="copy__toast" role="status" data-copy-status></span>
           </dd>
         </div>

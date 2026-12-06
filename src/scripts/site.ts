@@ -179,3 +179,31 @@ if (!reduceMotion()) {
   }, { threshold: 0.6 });
   document.querySelectorAll('[data-count-up]').forEach((el) => io.observe(el));
 }
+
+// Visitors: one hit per browser session, counted by Abacus (abacus.jasoncameron.dev, a free counting API: no cookies,
+// nothing stored about the visitor). Only the live site counts, so local development and the test run never touch the
+// number; "?count-visit" forces it on for checking the line locally. If the service is down, the line stays hidden.
+const visits = document.querySelector<HTMLElement>('[data-visits]');
+if (visits && (location.hostname === 'alfredbateman.github.io' || location.search.includes('count-visit'))) {
+  const ordinal = (n: number) => {
+    const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+    return `${n.toLocaleString('en-US')}${s}`;
+  };
+  const show = (n: number) => {
+    visits.textContent = `You’re the ${ordinal(n)} visitor!`;
+    visits.hidden = false;
+  };
+  let seen: string | null = null;
+  try { seen = sessionStorage.getItem('visitor'); } catch {}
+  if (seen) show(+seen);
+  else {
+    fetch('https://abacus.jasoncameron.dev/hit/alfredbateman.github.io/portfolio-v3')
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: { value: number }) => {
+        if (!Number.isFinite(d.value)) return;
+        try { sessionStorage.setItem('visitor', String(d.value)); } catch {}
+        show(d.value);
+      })
+      .catch(() => {});
+  }
+}
